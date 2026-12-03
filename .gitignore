@@ -58,3 +58,10 @@ _minted*/
 # Brez te vrstice ju git ne bi poznal in naloga se na drugem računalniku ne bi
 # prevedla.
 !slike/*.pdf
+
+# Izjema: mentorjeve ročne pripombe k prvemu osnutku (prejeto 2026-12-01),
+# hranimo jih za delo na obeh računalnikih.
+!Popravljeno-diplomsko-delo.pdf
+
+# Metapodatki Windows ob prenosu datotek (alternativni tok NTFS prek WSL).
+*:Zone.Identifier
