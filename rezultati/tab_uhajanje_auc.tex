@@ -1,0 +1,31 @@
+% Samodejno iz Diplomsko-delo_Koda/results/runs/cc18_leakage/summary/leakage_per_dataset.csv, results/runs/cc18_leakage_ext/summary/leakage_saturated_per_dataset.csv, results/runs/cc18_leakage_ext/summary/leakage_all_per_dataset.csv, results/runs/cc18_leakage/summary/leakage_reference.csv (scripts/analyze_leakage.py, vnaprej določena analiza in njena vnaprej določena razširitev; referenca medic3_160_leakage). Ne urejaj na roko.
+\begin{table}[H]
+\centering
+\caption{Test uhajanja: povprečni ROC-AUC na izvirnih podatkih in na obeh spremenjenih kopijah ter prednost temeljnega modela pred CatBoostom.}
+\label{tab:uhajanje-auc}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\hline
+ & \multicolumn{3}{c}{ROC-AUC} & \multicolumn{3}{c}{prednost pred CatBoostom} \\
+Model & izvirna & monotona & s šumom & izvirna & monotona & s šumom \\
+\hline
+\multicolumn{7}{l}{\emph{34 nenasičenih množic}} \\
+CatBoost & \num{0.8715} & \num{0.8714} & \num{0.8580} & -- & -- & -- \\
+TabPFN-3.5 & \num{0.8937} & \num{0.8900} & \num{0.8744} & \num[retain-explicit-plus]{+0.0222} & \num[retain-explicit-plus]{+0.0185} & \num[retain-explicit-plus]{+0.0163} \\
+TabICL & \num{0.8902} & \num{0.8869} & \num{0.8721} & \num[retain-explicit-plus]{+0.0187} & \num[retain-explicit-plus]{+0.0155} & \num[retain-explicit-plus]{+0.0140} \\
+\multicolumn{7}{l}{\emph{29 nasičenih množic}} \\
+CatBoost & \num{0.9939} & \num{0.9939} & \num{0.9880} & -- & -- & -- \\
+TabPFN-3.5 & \num{0.9987} & \num{0.9986} & \num{0.9930} & \num[retain-explicit-plus]{+0.0048} & \num[retain-explicit-plus]{+0.0048} & \num[retain-explicit-plus]{+0.0051} \\
+TabICL & \num{0.9977} & \num{0.9974} & \num{0.9915} & \num[retain-explicit-plus]{+0.0038} & \num[retain-explicit-plus]{+0.0035} & \num[retain-explicit-plus]{+0.0036} \\
+\multicolumn{7}{l}{\emph{vseh 64 množic}} \\
+CatBoost & \num{0.9276} & \num{0.9275} & \num{0.9177} & -- & -- & -- \\
+TabPFN-3.5 & \num{0.9416} & \num{0.9396} & \num{0.9287} & \num[retain-explicit-plus]{+0.0141} & \num[retain-explicit-plus]{+0.0120} & \num[retain-explicit-plus]{+0.0110} \\
+TabICL & \num{0.9391} & \num{0.9371} & \num{0.9265} & \num[retain-explicit-plus]{+0.0116} & \num[retain-explicit-plus]{+0.0096} & \num[retain-explicit-plus]{+0.0088} \\
+\multicolumn{7}{l}{\emph{Medic3 s 160 razredi}} \\
+CatBoost & \num{0.9598} & \num{0.9598} & \num{0.9571} & -- & -- & -- \\
+TabPFN-3.5 & \num{0.9615} & \num{0.9616} & \num{0.9591} & \num[retain-explicit-plus]{+0.0016} & \num[retain-explicit-plus]{+0.0018} & \num[retain-explicit-plus]{+0.0020} \\
+TabICL & \num{0.9544} & \num{0.9556} & \num{0.9458} & \num[retain-explicit-plus]{-0.0054} & \num[retain-explicit-plus]{-0.0043} & \num[retain-explicit-plus]{-0.0113} \\
+\hline
+\end{tabular}
+\end{table}

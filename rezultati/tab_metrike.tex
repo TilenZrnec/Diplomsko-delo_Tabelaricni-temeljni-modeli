@@ -1,7 +1,7 @@
-% Samodejno iz Diplomsko-delo_Koda/results/runs/cc18_v4/combined/summary/accuracy/overall.csv, results/runs/cc18_v4/combined/summary/accuracy/overall_nonsaturated.csv, results/runs/cc18_v4/combined/summary/log_loss/overall.csv, results/runs/cc18_v4/combined/summary/log_loss/overall_nonsaturated.csv, results/runs/cc18_v4/combined/metrics.csv (zbirka cc18_v4/combined: naključni gozd in XGBoost iz cc18_v4, commit 8b601d1, ostali iz cc18_v3, commit 69cc51e). Ne urejaj na roko.
+% Samodejno iz Diplomsko-delo_Koda/results/runs/cc18_boost_lr005/combined/summary/accuracy/overall.csv, results/runs/cc18_boost_lr005/combined/summary/accuracy/overall_nonsaturated.csv, results/runs/cc18_boost_lr005/combined/summary/log_loss/overall.csv, results/runs/cc18_boost_lr005/combined/summary/log_loss/overall_nonsaturated.csv, results/runs/cc18_boost_lr005/combined/metrics.csv (cc18_boost_lr005/combined: XGBoost in LightGBM (0,05/200) iz cc18_boost_lr005, commit 96a3d6d, naključni gozd iz cc18_v4, commit 8b601d1, ostali iz cc18_v3, commit 69cc51e). Ne urejaj na roko.
 \begin{table}[H]
 \centering
-\caption{Dodatni metriki na zbirki OpenML-CC18: povprečna točnost in povprečna logaritemska izguba čez podatkovne množice ter povprečni rang algoritma po posamezni metriki. Pri logaritemski izgubi je boljša nižja vrednost in rang 1 dobi najnižja izguba. Nasičenost množic je določena po ROC-AUC. Algoritmi so urejeni po povprečnem rangu po ROC-AUC (tabela~\ref{tab:skupno}).}
+\caption{Točnost in logaritemska izguba na zbirki OpenML-CC18: povprečje čez podatkovne množice in povprečni rang. Pri logaritemski izgubi je boljša nižja vrednost. Vrstni red algoritmov je po rangu ROC-AUC iz tabele~\ref{tab:skupno}.}
 \label{tab:metrike}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -11,12 +11,12 @@
  & \multicolumn{2}{c}{točnost} & \multicolumn{2}{c}{log. izguba} & \multicolumn{2}{c}{točnost} & \multicolumn{2}{c}{log. izguba} \\
 Algoritem & povpr. & rang & povpr. & rang & povpr. & rang & povpr. & rang \\
 \hline
-TabPFN-3.5 & \num{0.8959} & \num{1.43} & \num{0.2417} & \num{1.35} & \num{0.8156} & \num{1.27} & \num{0.4157} & \num{1.14} \\
-TabICL & \num{0.8911} & \num{1.99} & \num{0.2499} & \num{1.86} & \num{0.8094} & \num{2.09} & \num{0.4292} & \num{2.05} \\
-CatBoost & \num{0.8716} & \num{3.66} & \num{0.3123} & \num{3.36} & \num{0.7862} & \num{3.66} & \num{0.4963} & \num{3.16} \\
-LightGBM & \num{0.8652} & \num{4.31} & \num{0.3709} & \num{4.58} & \num{0.7791} & \num{4.35} & \num{0.5849} & \num{4.65} \\
-XGBoost & \num{0.8646} & \num{4.78} & \num{0.3807} & \num{4.43} & \num{0.7774} & \num{5.01} & \num{0.6170} & \num{4.89} \\
-Naključni gozd & \num{0.8599} & \num{4.83} & \num{0.5144} & \num{5.42} & \num{0.7727} & \num{4.61} & \num{0.7512} & \num{5.11} \\
+TabPFN-3.5 & \num{0.8959} & \num{1.43} & \num{0.2417} & \num{1.33} & \num{0.8156} & \num{1.27} & \num{0.4157} & \num{1.14} \\
+TabICL & \num{0.8911} & \num{1.97} & \num{0.2499} & \num{1.88} & \num{0.8094} & \num{2.09} & \num{0.4292} & \num{2.08} \\
+CatBoost & \num{0.8716} & \num{3.57} & \num{0.3123} & \num{3.26} & \num{0.7862} & \num{3.70} & \num{0.4963} & \num{3.22} \\
+LightGBM & \num{0.8656} & \num{4.21} & \num{0.3682} & \num{4.62} & \num{0.7796} & \num{4.41} & \num{0.5818} & \num{4.95} \\
+XGBoost & \num{0.8621} & \num{5.06} & \num{0.3482} & \num{4.43} & \num{0.7775} & \num{4.92} & \num{0.5382} & \num{4.35} \\
+Naključni gozd & \num{0.8599} & \num{4.77} & \num{0.5144} & \num{5.47} & \num{0.7727} & \num{4.61} & \num{0.7512} & \num{5.27} \\
 \hline
 \end{tabular}
 \end{table}

@@ -1,20 +1,19 @@
-% Samodejno iz Diplomsko-delo_Koda/results/runs/cc18_v4/combined/summary/overall.csv, results/runs/cc18_v4/combined/results.csv (zbirka cc18_v4/combined: naključni gozd in XGBoost iz cc18_v4, commit 8b601d1, ostali iz cc18_v3, commit 69cc51e). Ne urejaj na roko.
+% Samodejno iz Diplomsko-delo_Koda/results/runs/cc18_boost_lr005/combined/summary/overall.csv, results/runs/cc18_boost_lr005/combined/results.csv (cc18_boost_lr005/combined: XGBoost in LightGBM (0,05/200) iz cc18_boost_lr005, commit 96a3d6d, naključni gozd iz cc18_v4, commit 8b601d1, ostali iz cc18_v3, commit 69cc51e). Ne urejaj na roko.
 \begin{table}[H]
 \centering
-\caption{Časovna zahtevnost algoritmov. Mediani sta izračunani čez vseh 1080 učenj posameznega algoritma, skupni čas je vsota časa učenja in napovedovanja čez vsa učenja. Časi niso neposredno primerljivi med algoritmi, ki so tekli na različni strojni opremi; temeljna modela sta tekla na grafični procesni enoti (GPE) NVIDIA H100 v dveh izvedbah (PCIe in SXM; v stolpcu \texttt{device} datoteke z rezultati H100 PCIe in H100 80GB HBM3), drevesni ansambli pa na osmih jedrih centralne procesne enote (CPE) različnih vozlišč gruče.}
+\caption{Časovna zahtevnost algoritmov na zbirki OpenML-CC18: mediane čez 1080 učenj posameznega algoritma. Čas napovedovanja velja za celoten testni del, zadnji stolpec pa za en testni primer.}
 \label{tab:casi}
 \footnotesize
 \begin{tabular}{llrrr}
 \hline
- & & \multicolumn{2}{c}{mediana na učenje [s]} & skupni čas \\
-Algoritem & naprava & učenje & napovedovanje & [h] \\
+Algoritem & naprava & učenje [s] & napovedovanje [s] & na primer [ms] \\
 \hline
-CatBoost & CPE (8 jeder) & \num{4.584} & \num{0.0043} & \num{47.8} \\
-XGBoost & CPE (8 jeder) & \num{0.176} & \num{0.0037} & \num{5.3} \\
-TabICL & GPE (H100) & \num{0.487} & \num{0.2000} & \num{4.0} \\
-LightGBM & CPE (8 jeder) & \num{0.252} & \num{0.0057} & \num{2.5} \\
-TabPFN-3.5 & GPE (H100) & \num{0.211} & \num{0.4870} & \num{2.5} \\
-Naključni gozd & CPE (8 jeder) & \num{0.121} & \num{0.0151} & \num{0.3} \\
+CatBoost & CPE (8 jeder) & \num{4.584} & \num{0.004} & \num{0.009} \\
+XGBoost & CPE (8 jeder) & \num{0.492} & \num{0.008} & \num{0.019} \\
+TabICL & GPE (H100) & \num{0.487} & \num{0.200} & \num{0.479} \\
+LightGBM & CPE (8 jeder) & \num{0.469} & \num{0.009} & \num{0.019} \\
+TabPFN-3.5 & GPE (H100) & \num{0.211} & \num{0.487} & \num{0.771} \\
+Naključni gozd & CPE (8 jeder) & \num{0.121} & \num{0.015} & \num{0.035} \\
 \hline
 \end{tabular}
 \end{table}

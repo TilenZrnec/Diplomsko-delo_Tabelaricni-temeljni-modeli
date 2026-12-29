@@ -1,0 +1,21 @@
+% Samodejno iz Diplomsko-delo_Koda/results/runs/{cc18,medic3_raw,medic3_160}_boost_lr005/metrics.csv, results/runs/{cc18_v4,medic3_raw_v2,medic3_160_v2}/combined/metrics.csv (privzete nastavitve iz combined/ zadnjih treh, različici s stopnjo učenja 0,05 iz prvih treh zagonov). Ne urejaj na roko.
+\begin{table}[H]
+\centering
+\caption{XGBoost in LightGBM pri privzetih nastavitvah in pri stopnji učenja \num{0.05} z 200 oziroma 500 drevesi: povprečja mer čez 72 množic zbirke OpenML-CC18 in čez 15 učenj na podatkovni množici Medic3.}
+\label{tab:nastavitve}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrrrr}
+\hline
+ & & \multicolumn{3}{c}{OpenML-CC18} & \multicolumn{2}{c}{Medic3, 220 razredov} & \multicolumn{2}{c}{Medic3, 160 razredov} \\
+Algoritem & nastavitve & ROC-AUC & točnost & log.\ izg. & ROC-AUC & točnost & ROC-AUC & točnost \\
+\hline
+XGBoost & privzete & \num{0.9208} & \num{0.8646} & \num{0.3807} & \num{0.9306} & \num{0.4600} & \num{0.9400} & \num{0.4761} \\
+ & \num{0.05} / 200 & \num{0.9226} & \num{0.8621} & \num{0.3482} & \num{0.9458} & \num{0.4813} & \num{0.9536} & \num{0.4972} \\
+ & \num{0.05} / 500 & \num{0.9223} & \num{0.8658} & \num{0.3652} & \num{0.9453} & \num{0.4867} & \num{0.9534} & \num{0.5029} \\
+LightGBM & privzete & \num{0.9222} & \num{0.8652} & \num{0.3709} & \num{0.5028} & \num{0.0512} & \num{0.5057} & \num{0.0532} \\
+ & \num{0.05} / 200 & \num{0.9226} & \num{0.8656} & \num{0.3682} & \num{0.5161} & \num{0.0886} & \num{0.5113} & \num{0.0747} \\
+ & \num{0.05} / 500 & \num{0.9210} & \num{0.8678} & \num{0.4615} & \num{0.5100} & \num{0.0734} & \num{0.5096} & \num{0.0710} \\
+\hline
+\end{tabular}
+\end{table}

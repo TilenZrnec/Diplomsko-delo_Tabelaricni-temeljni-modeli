@@ -1,0 +1,21 @@
+% Samodejno iz Diplomsko-delo_Koda/results/runs/medic3_160_boost_lr005/combined/summary/per_dataset.csv, results/runs/medic3_160_boost_lr005/combined/summary/accuracy/per_dataset.csv, results/runs/medic3_160_boost_lr005/combined/summary/log_loss/per_dataset.csv (XGBoost in LightGBM (0,05/200) iz medic3_raw_boost_lr005/medic3_160_boost_lr005, naključni gozd iz medic3_raw_v2/medic3_160_v2, ostali iz medic3_raw/medic3_160). Ne urejaj na roko.
+\begin{table}[H]
+\centering
+\caption{Rezultati na podatkovni množici Medic3 z 160 najpogostejšimi razredi: povprečje $\pm$ standardni odklon čez 15 učenj ter mediani časa učenja in napovedovanja.}
+\label{tab:medic3-160}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrr}
+\hline
+ & & & & \multicolumn{2}{c}{mediana časa [s]} \\
+Algoritem & ROC-AUC & točnost & logaritemska izguba & učenje & napovedovanje \\
+\hline
+TabPFN-3.5 & \num{0.9614} $\pm$ \num{0.0007} & \num{0.4961} $\pm$ \num{0.0022} & \num{1.928} $\pm$ \num{0.011} & \num{2.3} & \num{74.4} \\
+CatBoost & \num{0.9599} $\pm$ \num{0.0009} & \num{0.4991} $\pm$ \num{0.0021} & \num{1.914} $\pm$ \num{0.009} & \num{5549.8} & \num{0.2} \\
+TabICL & \num{0.9543} $\pm$ \num{0.0011} & \num{0.4806} $\pm$ \num{0.0023} & \num{2.022} $\pm$ \num{0.012} & \num{10.0} & \num{76.6} \\
+XGBoost & \num{0.9536} $\pm$ \num{0.0010} & \num{0.4972} $\pm$ \num{0.0021} & \num{1.978} $\pm$ \num{0.010} & \num{459.8} & \num{5.4} \\
+Naključni gozd & \num{0.8726} $\pm$ \num{0.0014} & \num{0.4695} $\pm$ \num{0.0016} & \num{4.203} $\pm$ \num{0.051} & \num{11.1} & \num{0.3} \\
+LightGBM & \num{0.5113} $\pm$ \num{0.0136} & \num{0.0747} $\pm$ \num{0.0302} & \num{33.351} $\pm$ \num{1.089} & \num{172.9} & \num{14.3} \\
+\hline
+\end{tabular}
+\end{table}

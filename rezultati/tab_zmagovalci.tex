@@ -1,0 +1,28 @@
+% Samodejno iz Diplomsko-delo_Koda/results/runs/cc18_xgb_tuned/summary/tuning_winners.csv (scripts/analyze_tuning.py; zmagovalna nastavitev vsake zunanje delitve). Ne urejaj na roko.
+\begin{table}[H]
+\centering
+\caption{Vrednosti hiperparametrov v zmagovalnih nastavitvah: delež zunanjih delitev, v katerih je bila izbrana posamezna vrednost. Privzeta vrednost je v krepkem tisku.}
+\label{tab:zmagovalci}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrr}
+\hline
+Hiperparameter & vrednost & nenasičene [\%] & nasičene [\%] \\
+\hline
+stopnja učenja & {\bfseries \num{0.3}} & 2 & 17 \\
+ & \num{0.1} & 14 & 32 \\
+ & \num{0.03} & 31 & 40 \\
+ & \num{0.01} & 53 & 11 \\
+število dreves & {\bfseries \num{100}} & 28 & 10 \\
+ & \num{200} & 25 & 15 \\
+ & \num{500} & 24 & 23 \\
+ & \num{1000} & 23 & 53 \\
+najmanjša vsota drugih odvodov v listu & {\bfseries \num{1}} & 67 & 90 \\
+ & \num{4} & 33 & 10 \\
+delež atributov na nivo & {\bfseries \num{1}} & 27 & 24 \\
+ & \num{0.5} & 73 & 76 \\
+delež primerov na drevo & {\bfseries \num{1}} & 26 & 20 \\
+ & \num{0.8} & 74 & 80 \\
+\hline
+\end{tabular}
+\end{table}

@@ -1,16 +1,19 @@
 """Tabele, slike in številke za poglavje Rezultati.
 
 Viri (repozitorij s kodo, results/runs/; kaj je kateri zagon: CLAUDE.md, Run registry):
-  cc18_v4/combined         rezultat diplome na OpenML-CC18: naključni gozd in XGBoost iz
-                           cc18_v4 (popravljena predobdelava, commit 8b601d1), LightGBM,
-                           CatBoost, TabPFN-3.5 in TabICL iz cc18_v3 (commit 69cc51e)
-  cc18_v3 / cc18_v2        primerjava TabPFN-3 in TabPFN-3.5 (samo številke v besedilu;
-                           TabPFN-3.5 in TabICL v končnih rezultatih sta iz cc18_v3;
-                           cc18_v2 iz gita, commit V2_COMMIT)
-  medic3_raw_v2/combined,  Medic3 z vsemi 220 razredi oziroma s 160 najpogostejšimi
-  medic3_160_v2/combined   (naključni gozd in XGBoost iz *_v2, ostali iz medic3_raw/_160)
-  medic3_raw/diagnostics,  diagnostika LightGBM na Medic3 (fold 0)
-  medic3_160/diagnostics
+  cc18_boost_lr005/combined    rezultat diplome na OpenML-CC18 (glavni protokol): XGBoost in
+                               LightGBM s stopnjo učenja 0,05 in 200 drevesi iz
+                               cc18_boost_lr005, naključni gozd iz cc18_v4, CatBoost,
+                               TabPFN-3.5 in TabICL iz cc18_v3
+  medic3_raw_boost_lr005/combined,   Medic3 z vsemi 220 razredi oziroma s 160
+  medic3_160_boost_lr005/combined    najpogostejšimi, sestavljeno enako
+  cc18_v4/combined, medic3_raw_v2/combined, medic3_160_v2/combined
+                               iste primerjave s privzetim XGBoostom in LightGBM (tabela
+                               tab_nastavitve)
+  cc18_v3 / cc18_v2            primerjava TabPFN-3 in TabPFN-3.5 (samo številke v besedilu;
+                               cc18_v2 iz gita, commit V2_COMMIT)
+  cc18_xgb_tuned               poskus uglaševanja
+  cc18_leakage, cc18_leakage_ext, medic3_160_leakage    test uhajanja podatkov
 
 Zagon (iz korena repozitorija s kodo, v okolju tabular3.5):
     cd ../Diplomsko-delo_Koda
@@ -28,17 +31,20 @@ sys.path.insert(0, '.')
 from src.stats import cd_diagram
 
 RUNS = 'results/runs'
-R = RUNS + '/cc18_v4/combined'; S = R + '/summary'
+R = RUNS + '/cc18_boost_lr005/combined'; S = R + '/summary'
+BOOST = RUNS + '/cc18_boost_lr005'; R_DEF = RUNS + '/cc18_v4/combined'
 V3 = RUNS + '/cc18_v3'; V4 = RUNS + '/cc18_v4'
 V2 = 'results/runs/cc18_v2'; V2_COMMIT = '5a14045'
-M_RAW = RUNS + '/medic3_raw_v2/combined'; M_160 = RUNS + '/medic3_160_v2/combined'
+M_RAW = RUNS + '/medic3_raw_boost_lr005/combined'; M_160 = RUNS + '/medic3_160_boost_lr005/combined'
 OUT = sys.argv[1]; SLIKE = sys.argv[2]
 IME = {'random_forest': 'Naključni gozd', 'xgboost': 'XGBoost', 'lightgbm': 'LightGBM',
        'catboost': 'CatBoost', 'tabpfn': 'TabPFN-3.5', 'tabicl': 'TabICL'}
 TREES = ['catboost', 'lightgbm', 'xgboost', 'random_forest']
 
 sources = json.load(open(R + '/sources.json'))
-C_NEW, C_BASE = sources['new']['git_commit'], sources['base']['git_commit']
+assert sources['new']['take'] == {'xgboost_lr005_n200': 'xgboost', 'lightgbm_lr005_n200': 'lightgbm'}
+C_NEW, C_RF, C_BASE = (sources['new']['git_commit'], sources['base']['git_commit']['new']['git_commit'],
+                       sources['base']['git_commit']['base']['git_commit'])
 ov = pd.read_csv(S + '/overall.csv'); ovn = pd.read_csv(S + '/overall_nonsaturated.csv')
 ORDER = list(ov.algorithm)  # po povprečnem rangu
 pv = pd.read_csv(S + '/pivot.csv').set_index('dataset')
@@ -52,46 +58,48 @@ N_FITS = int(df.groupby('algorithm').size().iloc[0])
 def v2(path):
     return pd.read_csv(io.StringIO(subprocess.check_output(['git', 'show', f'{V2_COMMIT}:{V2}/{path}'], text=True)))
 def n(x, d=4): return f"\\num{{{x:.{d}f}}}"
-def e(p): return f"\\num{{{p:.1e}}}" if p < 1e-3 else f"\\num{{{p:.4f}}}"
-def nd(x): return "0" if x == 0 else (f"\\num{{{x:.1e}}}" if abs(x) < 1e-3 else n(x))
+def e(p):  # p-vrednost: brez eksponentov, da je takoj vidno, kaj je pod mejo (mentor, 2026-12)
+    return "$<$\\,\\num{0.001}" if p < 1e-3 else f"\\num{{{p:.3f}}}" if p >= 0.0995 else f"\\num{{{p:.4f}}}"
+def ime(x):  # ime podatkovne množice: povsod ležeče, z mesti za prelom
+    x = re.sub(r'(?<=[a-z])(?=[A-Z])', r'\\allowbreak ', x).replace('_', r'\_\allowbreak ')
+    return r'\textit{' + x + '}'
 def ns(x, d=4):  # razlika z izrecnim predznakom
     return f"\\num[retain-explicit-plus]{{{x:+.{d}f}}}"
 def src(files, what=None):
-    what = what or (f"zbirka cc18_v4/combined: naključni gozd in XGBoost iz cc18_v4, commit {C_NEW}, "
-                    f"ostali iz cc18_v3, commit {C_BASE}")
+    what = what or (f"cc18_boost_lr005/combined: XGBoost in LightGBM (0,05/200) iz cc18_boost_lr005, commit "
+                    f"{C_NEW}, naključni gozd iz cc18_v4, commit {C_RF}, ostali iz cc18_v3, commit {C_BASE}")
     return "% Samodejno iz Diplomsko-delo_Koda/" + ", ".join(files) + f" ({what}). Ne urejaj na roko.\n"
+M_WHAT = ("XGBoost in LightGBM (0,05/200) iz medic3_raw_boost_lr005/medic3_160_boost_lr005, naključni gozd iz "
+          "medic3_raw_v2/medic3_160_v2, ostali iz medic3_raw/medic3_160")
 def write(name, text):
     open(os.path.join(OUT, name), 'w').write(text)
 
 
 # 1. Skupna primerjava ---------------------------------------------------------
 m = ovn.set_index('algorithm')
-if N_OK == N and N_OK_NS == N_NS:
-    povp = (f"Vsi algoritmi so uspeli na vseh podatkovnih množicah, zato sta povprečni ROC-AUC "
-            f"in povprečni rang izračunana na vseh {N} oziroma {N_NS} množicah.")
-else:
-    povp = (f"Povprečni ROC-AUC je izračunan le na podatkovnih množicah, na katerih so uspeli vsi "
-            f"algoritmi ({N_OK} od {N} oziroma {N_OK_NS} od {N_NS}), povprečni rang pa na vseh; "
-            f"neuspeh na podatkovni množici prejme najslabši rang.")
+assert N_OK == N and N_OK_NS == N_NS and int(ov.n_failed_datasets.sum()) == 0
 # Vse tabele poglavja Rezultati imajo [H] (paket float): vsaka stoji natanko za
 # odstavkom, ki jo opisuje, in ga ne preseka na prelomu strani (uporabnik, 2026-11-09).
-t = src([S + '/overall.csv', S + '/overall_nonsaturated.csv'])
+def spread(col):  # mediana in medčetrtinski razmik povprečnega ROC-AUC čez množice
+    return col.median(), col.quantile(0.75) - col.quantile(0.25)
+t = src([S + '/overall.csv', S + '/overall_nonsaturated.csv', S + '/pivot.csv'])
 t += r"""\begin{table}[H]
 \centering
-\caption{Skupna primerjava algoritmov na zbirki OpenML-CC18. """ + povp + r""" Zmage štejejo prvo mesto, vključno z izenačitvami.}
+\caption{Skupna primerjava algoritmov na zbirki OpenML-CC18: povprečje, mediana in medčetrtinski razmik (IQR) ROC-AUC čez podatkovne množice, povprečni rang in število zmag (prvih mest, vključno z izenačitvami).}
 \label{tab:skupno}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lrrrrrrr}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrrrrr}
 \hline
- & \multicolumn{4}{c}{vseh """ + str(N) + r""" množic} & \multicolumn{3}{c}{""" + str(N_NS) + r""" nenasičenih množic} \\
-Algoritem & ROC-AUC & rang & zmage & neuspehi & ROC-AUC & rang & zmage \\
+ & \multicolumn{5}{c}{vseh """ + str(N) + r""" množic} & \multicolumn{5}{c}{""" + str(N_NS) + r""" nenasičenih množic} \\
+Algoritem & povpr. & mediana & IQR & rang & zmage & povpr. & mediana & IQR & rang & zmage \\
 \hline
 """
 for _, r in ov.iterrows():
     q = m.loc[r.algorithm]
-    t += (f"{IME[r.algorithm]} & {n(r.mean_roc_auc_complete)} & {n(r.mean_rank,2)} & {int(r.n_wins)} & "
-          f"{int(r.n_failed_datasets)} & {n(q.mean_roc_auc_complete)} & {n(q.mean_rank,2)} & {int(q.n_wins)} \\\\\n")
+    a_, b_ = spread(pv[r.algorithm]); c_, d_ = spread(pv.loc[~pv.saturated, r.algorithm])
+    t += (f"{IME[r.algorithm]} & {n(r.mean_roc_auc_complete)} & {n(a_)} & {n(b_)} & {n(r.mean_rank,2)} & {int(r.n_wins)} & "
+          f"{n(q.mean_roc_auc_complete)} & {n(c_)} & {n(d_)} & {n(q.mean_rank,2)} & {int(q.n_wins)} \\\\\n")
 t += "\\hline\n\\end{tabular}\n\\end{table}\n"
 write('tab_skupno.tex', t)
 
@@ -99,33 +107,33 @@ write('tab_skupno.tex', t)
 def wil(f):
     w = pd.read_csv(f); rows = {}
     for _, r in w.iterrows():
-        a, b, d, dz, wa, wb = r.a, r.b, r.mean_diff, r.d_z, r.wins_a, r.wins_b
-        if ORDER.index(a) > ORDER.index(b): a, b, d, dz, wa, wb = b, a, -d, -dz, wb, wa
-        rows[(a, b)] = (d, dz, wa, wb, r.p_holm, r.significant)
+        a, b, d, md, dz, wa, wb = r.a, r.b, r.mean_diff, r.median_diff, r.d_z, r.wins_a, r.wins_b
+        if ORDER.index(a) > ORDER.index(b): a, b, d, md, dz, wa, wb = b, a, -d, -md, -dz, wb, wa
+        rows[(a, b)] = (d, md, dz, wa, wb, r.p_holm, r.significant)
     return rows
 wa_, wn_ = wil(S + '/wilcoxon_holm.csv'), wil(S + '/wilcoxon_holm_nonsaturated.csv')
 keys = sorted(wa_, key=lambda k: (ORDER.index(k[0]), ORDER.index(k[1])))
 t = src([S + '/wilcoxon_holm.csv', S + '/wilcoxon_holm_nonsaturated.csv'])
 t += r"""\begin{table}[H]
 \centering
-\caption{Parni Wilcoxonovi testi predznačenih rangov s Holmovim popravkom. Razlika je povprečna razlika ROC-AUC (prvi minus drugi algoritem) čez podatkovne množice, na katerih sta uspela oba; $d_z$ je velikost učinka, povprečna razlika, deljena s standardnim odklonom razlik (podrazdelek~\ref{sec:statistika}); zmage so število množic, na katerih je boljši prvi oziroma drugi. Z zvezdico so označene razlike, značilne pri $\alpha = 0{,}05$.}
+\caption{Parni Wilcoxonovi testi s Holmovim popravkom. Povpr. in med. sta povprečje in mediana razlik ROC-AUC (prvi minus drugi algoritem) čez množice, $d_z$ je velikost učinka, zmage pa število množic, na katerih je boljši prvi oziroma drugi. Zvezdica označuje $p_\mathrm{Holm} < 0{,}05$.}
 \label{tab:wilcoxon}
 \scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrrlrrrl}
+\setlength{\tabcolsep}{1.7pt}
+\begin{tabular}{lrrrrlrrrrl}
 \hline
- & \multicolumn{4}{c}{vseh """ + str(N) + r""" množic} & \multicolumn{4}{c}{""" + str(N_NS) + r""" nenasičenih množic} \\
-Par algoritmov & razlika & $d_z$ & zmage & $p_\mathrm{Holm}$ & razlika & $d_z$ & zmage & $p_\mathrm{Holm}$ \\
+ & \multicolumn{5}{c}{vseh """ + str(N) + r""" množic} & \multicolumn{5}{c}{""" + str(N_NS) + r""" nenasičenih množic} \\
+Par algoritmov & povpr. & med. & $d_z$ & zmage & $p_\mathrm{Holm}$ & povpr. & med. & $d_z$ & zmage & $p_\mathrm{Holm}$ \\
 \hline
 """
 for k in keys:
     row = f"{IME[k[0]]} -- {IME[k[1]]}"
     for W in (wa_, wn_):
-        d, dz, x, y, p, s = W[k]
-        row += f" & {n(d)} & {n(dz, 2)} & {int(x)}:{int(y)} & {e(p)}{'$^{*}$' if s else ''}"
+        d, md, dz, x, y, p, s_ = W[k]
+        row += f" & {n(d)} & {n(md)} & {n(dz, 2)} & {int(x)}:{int(y)} & {e(p)}{'$^{*}$' if s_ else ''}"
     t += row + " \\\\\n"
 t += "\\hline\n\\end{tabular}\n\\end{table}\n"
-write('tab_wilcoxon.tex', t)
+write('tab_wilcoxon.tex', t.replace('Naključni gozd', 'Nakl.\\ gozd'))
 
 # 3. Časi ------------------------------------------------------------------------
 # Oznake naprav po slovensko (CPE, GPE); izvedbi H100 imenujemo kot v besedilu (PCIe, SXM),
@@ -135,21 +143,24 @@ gpus = sorted(d.replace('cuda: NVIDIA ', '') for d in df.device.unique() if d.st
 IZVEDBA = {'H100 PCIe': 'PCIe', 'H100 80GB HBM3': 'SXM'}
 assert set(gpus) <= set(IZVEDBA), gpus
 gpus = sorted(gpus, key=lambda g: IZVEDBA[g])
-ov['total_h'] = (ov.train_time_total_s + ov.inference_time_total_s) / 3600
+# Skupnih časov ne navajamo: zagon cc18_boost_lr005 ima zastala učenja (skupno vozlišče
+# z drugimi opravili; PROVENANCE.md), zato so za XGBoost in LightGBM uporabne le mediane.
+df['ms_na_primer'] = 1000 * df.inference_time_s / df.n_test
+ms = df.groupby('algorithm').ms_na_primer.median()
 t = src([S + '/overall.csv', R + '/results.csv'])
 t += r"""\begin{table}[H]
 \centering
-\caption{Časovna zahtevnost algoritmov. Mediani sta izračunani čez vseh """ + str(N_FITS) + r""" učenj posameznega algoritma, skupni čas je vsota časa učenja in napovedovanja čez vsa učenja. Časi niso neposredno primerljivi med algoritmi, ki so tekli na različni strojni opremi; temeljna modela sta tekla na grafični procesni enoti (GPE) NVIDIA H100 v dveh izvedbah (""" + ' in '.join(IZVEDBA[g] for g in gpus) + r"""; v stolpcu \texttt{device} datoteke z rezultati """ + ' in '.join(gpus) + r"""), drevesni ansambli pa na osmih jedrih centralne procesne enote (CPE) različnih vozlišč gruče.}
+\caption{Časovna zahtevnost algoritmov na zbirki OpenML-CC18: mediane čez """ + str(N_FITS) + r""" učenj posameznega algoritma. Čas napovedovanja velja za celoten testni del, zadnji stolpec pa za en testni primer.}
 \label{tab:casi}
 \footnotesize
 \begin{tabular}{llrrr}
 \hline
- & & \multicolumn{2}{c}{mediana na učenje [s]} & skupni čas \\
-Algoritem & naprava & učenje & napovedovanje & [h] \\
+Algoritem & naprava & učenje [s] & napovedovanje [s] & na primer [ms] \\
 \hline
 """
-for _, r in ov.sort_values('total_h', ascending=False).iterrows():
-    t += f"{IME[r.algorithm]} & {dev[r.algorithm]} & {n(r.train_time_median_s,3)} & {n(r.inference_time_median_s,4)} & {n(r.total_h,1)} \\\\\n"
+for _, r in ov.sort_values('train_time_median_s', ascending=False).iterrows():
+    t += (f"{IME[r.algorithm]} & {dev[r.algorithm]} & {n(r.train_time_median_s,3)} & {n(r.inference_time_median_s,3)} & "
+          f"{n(ms[r.algorithm],3)} \\\\\n")
 t += "\\hline\n\\end{tabular}\n\\end{table}\n"
 write('tab_casi.tex', t)
 
@@ -163,12 +174,12 @@ t += r"""{\scriptsize
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{3.3cm}""" + "r" * len(cols) + r"""}
 \caption{Povprečni ROC-AUC po podatkovnih množicah (povprečje čez 15 učenj). Nakl.\ gozd označuje naključni gozd. Najboljša vrednost v vrstici je v krepkem tisku (primerjava na štiri decimalke),""" + neuspeh + r""" zvezdica pa označuje nasičeno podatkovno množico (najboljši ROC-AUC vsaj \num{0.995}).}
-\label{tab:mnozice} \\
+\label{tab:mnozice} \\[4pt]
 \hline
 """ + head + "\\hline\n\\endfirsthead\n\\hline\n" + head + "\\hline\n\\endhead\n\\hline\n\\endfoot\n"
 for ds, r in pv.iterrows():
     vals = r[cols].astype(float); best = np.round(vals.max(), 4)
-    name = re.sub(r'(?<=[a-z])(?=[A-Z])', r'\\allowbreak ', ds).replace('_', r'\_\allowbreak ') + (r'$^{*}$' if r.saturated else '')
+    name = ime(ds) + (r'$^{*}$' if r.saturated else '')
     cells = []
     for c in cols:
         v = vals[c]
@@ -182,6 +193,11 @@ write('tab_mnozice.tex', t)
 # 5. Različice knjižnic: oba zagona CC18 sta tekla v istem okolju (enak pip freeze), zato
 #    tabelo, ki jo iz manifest.json ustvari scripts/gen_version_table.py, vzamemo iz cc18_v3.
 assert json.load(open(V3 + '/manifest.json'))['pip_freeze'] == json.load(open(V4 + '/manifest.json'))['pip_freeze']
+def _pins(path):
+    pf = json.load(open(path + '/manifest.json'))['pip_freeze']
+    pf = pf if isinstance(pf, list) else pf.splitlines()
+    return {l for l in pf if l.split('==')[0].lower() in ('scikit-learn', 'xgboost', 'lightgbm', 'catboost', 'tabpfn', 'tabicl', 'torch', 'numpy', 'pandas')}
+assert _pins(V3) == _pins(BOOST) and len(_pins(V3)) >= 8, _pins(V3) ^ _pins(BOOST)
 shutil.copyfile(V3 + '/summary/razlicice.tex', os.path.join(OUT, 'tab_razlicice.tex'))
 
 # 7. Primerjava TabPFN-3 / TabPFN-3.5: cc18_v3 proti cc18_v2 (ista koda, le drug TabPFN) -----
@@ -208,37 +224,44 @@ for lab, res in (('raw', raw_r), ('160', m160_r)):
     info[lab] = dict(rows=int(r0.n_train + r0.n_test), n_train=int(r0.n_train), n_test=int(r0.n_test),
                      features=int(r0.n_features), classes=int(r0.n_classes), fits=len(res),
                      errors={a: str(x)[:120] for a, x in res[res.error.notna()].groupby('algorithm').error.first().items()})
-def cell(tab, algo):
-    r = tab.loc[algo]
-    if r.n_failed == r.n_folds: return '\\multicolumn{1}{c}{--}'
-    return f"{n(r.roc_auc_mean)} $\\pm$ {n(r.roc_auc_std)}"
-def tcell(tab, algo, col, d):
-    r = tab.loc[algo]
-    return '--' if r.n_failed == r.n_folds or pd.isna(r[col]) else n(r[col], d)
-# Tabele Medic3 (tab_medic3, tab_medic3_test, tab_medic3_metrike) imajo [H] (paket float):
-# v razdelku o Medic3 se izmenjujejo z besedilom, zato vsaka stoji natanko za odstavkom,
-# ki jo opisuje, in ga ne preseka na prelomu strani (uporabnik, 2026-11-08).
-t = src([M_RAW + '/summary/per_dataset.csv', M_160 + '/summary/per_dataset.csv'],
-        what="naključni gozd in XGBoost iz medic3_raw_v2/medic3_160_v2, ostali iz medic3_raw/medic3_160")
-t += r"""\begin{table}[H]
+# Vsaka različica ima svojo tabelo z vsemi tremi merami in časi (mentor, 2026-12); testi so v
+# prilogi. Tabele razdelka imajo [H] (uporabnik, 2026-11-08).
+MM = ['roc_auc', 'accuracy', 'log_loss']
+def mtab(path, metric):
+    return pd.read_csv(f"{path}/summary/{'' if metric == 'roc_auc' else metric + '/'}per_dataset.csv").set_index('algorithm')
+def mtest(path, metric):
+    return pd.read_csv(f"{path}/summary/{'' if metric == 'roc_auc' else metric + '/'}corrected_ttest_holm.csv")
+MT = {lab: {k: mtab(p, k) for k in MM} for lab, p in (('raw', M_RAW), ('160', M_160))}
+MP = {lab: {k: mtest(p, k) for k in MM} for lab, p in (('raw', M_RAW), ('160', M_160))}
+def pm(r, metric, d=4):
+    return f"{n(r[metric + '_mean'], d)} $\\pm$ {n(r[metric + '_std'], d)}"
+for lab, path, fname, opis in (
+        ('raw', M_RAW, 'tab_medic3_220.tex', 'vsemi 220 razredi'),
+        ('160', M_160, 'tab_medic3_160.tex', '160 najpogostejšimi razredi')):
+    order = list(MT[lab]['roc_auc'].sort_values('roc_auc_mean', ascending=False).index)
+    num_ = '220' if lab == 'raw' else '160'
+    t = src([path + '/summary/per_dataset.csv', path + '/summary/accuracy/per_dataset.csv',
+             path + '/summary/log_loss/per_dataset.csv'], what=M_WHAT)
+    t += r"""\begin{table}[H]
 \centering
-\caption{Rezultati na podatkovni množici Medic3 z vsemi """ + str(info['raw']['classes']) + r""" razredi in s """ + str(info['160']['classes']) + r""" najpogostejšimi razredi: povprečni ROC-AUC $\pm$ standardni odklon čez 15 učenj ter mediani časa učenja in napovedovanja na učenje. -- označuje neuspeh vseh učenj (TabPFN-3.5 sprejme največ 160 razredov). Časi primerjajo kombinacijo algoritma in strojne opreme (razdelek~\ref{sec:rez-casi}).}
-\label{tab:medic3}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrrrrr}
+\caption{Rezultati na podatkovni množici Medic3 z """ + opis + r""": povprečje $\pm$ standardni odklon čez 15 učenj ter mediani časa učenja in napovedovanja.""" + (r""" -- označuje neuspeh vseh učenj.""" if lab == 'raw' else '') + r"""}
+\label{tab:medic3-""" + num_ + r"""}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrr}
 \hline
- & \multicolumn{3}{c}{""" + str(info['raw']['classes']) + r""" razredov} & \multicolumn{3}{c}{""" + str(info['160']['classes']) + r""" razredov} \\
- & & \multicolumn{2}{c}{mediana [s]} & & \multicolumn{2}{c}{mediana [s]} \\
-Algoritem & ROC-AUC & učenje & napoved. & ROC-AUC & učenje & napoved. \\
+ & & & & \multicolumn{2}{c}{mediana časa [s]} \\
+Algoritem & ROC-AUC & točnost & logaritemska izguba & učenje & napovedovanje \\
 \hline
 """
-for algo in MORDER:
-    t += (f"{IME[algo]} & {cell(raw_t, algo)} & {tcell(raw_t, algo, 'train_time_median_s', 1)} & "
-          f"{tcell(raw_t, algo, 'inference_time_median_s', 1)} & {cell(m160_t, algo)} & "
-          f"{tcell(m160_t, algo, 'train_time_median_s', 1)} & {tcell(m160_t, algo, 'inference_time_median_s', 1)} \\\\\n")
-t += "\\hline\n\\end{tabular}\n\\end{table}\n"
-write('tab_medic3.tex', t)
+    for algo in order:
+        r = MT[lab]['roc_auc'].loc[algo]
+        if r.n_failed == r.n_folds:
+            t += f"{IME[algo]}" + r" & \multicolumn{1}{c}{--}" * 5 + " \\\\\n"; continue
+        t += (f"{IME[algo]} & {pm(r, 'roc_auc')} & {pm(MT[lab]['accuracy'].loc[algo], 'accuracy')} & "
+              f"{pm(MT[lab]['log_loss'].loc[algo], 'log_loss', 3)} & {n(r.train_time_median_s, 1)} & {n(r.inference_time_median_s, 1)} \\\\\n")
+    t += "\\hline\n\\end{tabular}\n\\end{table}\n"
+    write(fname, t)
 
 def tt_rows(tt):
     rows = {}
@@ -247,31 +270,31 @@ def tt_rows(tt):
         if MORDER.index(a) > MORDER.index(b): a, b, d, wa, wb = b, a, -d, wb, wa
         rows[(a, b)] = (d, wa, wb, r.p_holm, r.significant)
     return rows
-traw, t160 = tt_rows(raw_tt), tt_rows(m160_tt)
-t = src([M_RAW + '/summary/corrected_ttest_holm.csv', M_160 + '/summary/corrected_ttest_holm.csv'],
-        what="naključni gozd in XGBoost iz medic3_raw_v2/medic3_160_v2, ostali iz medic3_raw/medic3_160")
-t += r"""\begin{table}[H]
+t = src([p + f"/summary/{m_}corrected_ttest_holm.csv" for p in (M_RAW, M_160) for m_ in ('', 'accuracy/', 'log_loss/')], what=M_WHAT)
+TT_OPOMBA = r'Razlika je povprečna razlika mere (prvi minus drugi algoritem) čez 15 učenj, zmage so število učenj, v katerih je boljši prvi oziroma drugi (pri logaritemski izgubi tisti z nižjo vrednostjo). Zvezdica označuje $p_\mathrm{Holm} < 0{,}05$.'
+for lab, oznaka, napis in (('raw', 'tab:medic3-test', 'Popravljeni t-testi za ponovljeno prečno preverjanje s Holmovim popravkom na podatkovni množici Medic3 z vsemi 220 razredi. ' + TT_OPOMBA),
+                           ('160', 'tab:medic3-test-160', 'Popravljeni t-testi na podatkovni množici Medic3 s 160 razredi. Oznake so enake kot v tabeli~\\ref{tab:medic3-test}.')):
+    t += r"""\begin{table}[H]
 \centering
-\caption{Popravljeni t-test za ponovljeno prečno preverjanje s Holmovim popravkom na podatkovni množici Medic3. Razlika je povprečna razlika ROC-AUC (prvi minus drugi algoritem) čez 15 učenj, zmage pa število učenj, v katerih je boljši prvi oziroma drugi. Z zvezdico so označene razlike, značilne pri $\alpha = 0{,}05$; -- označuje par z algoritmom, ki ni uspel.}
-\label{tab:medic3-test}
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{lrrlrrl}
+\caption{""" + napis + r"""}
+\label{""" + oznaka + r"""}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lrrlrrlrrl}
 \hline
- & \multicolumn{3}{c}{""" + str(info['raw']['classes']) + r""" razredov} & \multicolumn{3}{c}{""" + str(info['160']['classes']) + r""" razredov} \\
-Par algoritmov & razlika & zmage & $p_\mathrm{Holm}$ & razlika & zmage & $p_\mathrm{Holm}$ \\
+ & \multicolumn{3}{c}{ROC-AUC} & \multicolumn{3}{c}{točnost} & \multicolumn{3}{c}{logaritemska izguba} \\
+Par algoritmov & razlika & zmage & $p_\mathrm{Holm}$ & razlika & zmage & $p_\mathrm{Holm}$ & razlika & zmage & $p_\mathrm{Holm}$ \\
 \hline
 """
-for key in sorted(t160, key=lambda k: (MORDER.index(k[0]), MORDER.index(k[1]))):
-    row = f"{IME[key[0]]} -- {IME[key[1]]}"
-    for W in (traw, t160):
-        if key in W:
-            d, x, y, p, s = W[key]
-            row += f" & {n(d)} & {int(x)}:{int(y)} & {e(p)}{'$^{*}$' if s else ''}"
-        else:
-            row += " & -- & -- & --"
-    t += row + " \\\\\n"
-t += "\\hline\n\\end{tabular}\n\\end{table}\n"
+    W = {k: tt_rows(MP[lab][k]) for k in MM}
+    KR = lambda x: IME[x].replace('Naključni gozd', 'Nakl.\\ gozd')
+    for key in sorted(W['roc_auc'], key=lambda k: (MORDER.index(k[0]), MORDER.index(k[1]))):
+        row = f"{KR(key[0])} -- {KR(key[1])}"
+        for k in MM:
+            d, x, y, p, s_ = W[k][key]
+            row += f" & {n(d, 4)} & {int(x)}:{int(y)} & {e(p)}{'$^{*}$' if s_ else ''}"
+        t += row + " \\\\\n"
+    t += "\\hline\n\\end{tabular}\n\\end{table}\n"
 write('tab_medic3_test.tex', t)
 
 # 9. CD diagrami s slovenskimi oznakami ---------------------------------------------
@@ -288,7 +311,10 @@ for suf in ('', '_nenasicene'):
     os.remove(os.path.join(SLIKE, f'cc18_cd{suf}.png'))
 
 # 10. Dejstva za besedilo -------------------------------------------------------------
-print('== CC18 (cc18_v4/combined) ==')
+print('== CC18 (cc18_boost_lr005/combined) ==')
+sd15 = df.groupby(['dataset', 'algorithm']).roc_auc.std().unstack()
+print('standardni odklon ROC-AUC čez 15 učenj, mediana čez množice', sd15.median().round(4).to_dict(), 'vseh', round(sd15.stack().median(), 4))
+print('ms na primer', ms.round(3).to_dict())
 print('N', N, 'nasicene', N_SAT, 'nenasicene', N_NS, 'vsi uspeli', N_OK, N_OK_NS, 'ucenj/algoritem', N_FITS, 'vseh ucenj', len(df))
 print('napake', int(df.error.notna().sum()), 'raw_error', int(df.raw_error.notna().sum()))
 print('rangi', ov.set_index('algorithm').mean_rank.round(4).to_dict(), 'zmage', ov.set_index('algorithm').n_wins.to_dict())
@@ -315,7 +341,7 @@ print('FM prednost top:', adv.tail(5).round(4).to_dict()); print('FM prednost dn
 print('FM > drevesa na', int((adv > 0).sum()), 'od', len(adv), '| enako na 4 decimalke:', int((adv.round(4) == 0).sum()))
 dd = (pv.tabicl - pv.tabpfn).dropna()
 print('tabicl-tabpfn |d| mediana', round(dd.abs().median(), 5), 'ekstremi', dd.sort_values().iloc[[0, 1, -2, -1]].round(4).to_dict())
-print('skupaj h', round(ov.total_h.sum(), 1), ov.set_index('algorithm').total_h.round(2).to_dict())
+print('CatBoost skupaj h', round(float(ov.set_index('algorithm').loc['catboost', ['train_time_total_s', 'inference_time_total_s']].sum()) / 3600, 1))
 print('mediane', ov.set_index('algorithm')[['train_time_median_s', 'inference_time_median_s']].round(4).to_dict())
 print('CIFAR_10', pv.loc['CIFAR_10', ORDER].round(4).to_dict())
 print('== TabPFN-3 / 3.5 (cc18_v3 proti cc18_v2) ==')
@@ -337,16 +363,11 @@ for lab, tab in (('raw', raw_t), ('160', m160_t)):
 for lab, tt in (('raw', raw_tt), ('160', m160_tt)):
     print(lab, 'parov', len(tt), 'znacilnih', int(tt.significant.sum()),
           'najsibkejsi', tt.sort_values('p_holm').iloc[-1][['a', 'b', 'mean_diff', 'wins_a', 'wins_b', 't', 'p_holm']].to_dict())
-for lab, path in (('raw', RUNS + '/medic3_raw'), ('160', RUNS + '/medic3_160')):
-    ind = pd.read_csv(path + '/diagnostics/lightgbm_4.7.0_independent.csv').set_index('setting')
-    old = pd.read_csv(path + '/diagnostics/lightgbm_4.6.0_independent.csv').set_index('setting')
-    print('LightGBM diag', lab, ind[['roc_auc', 'accuracy', 'majority_share_test', 'mean_max_proba', 'train_logloss_first',
-                                     'train_logloss_last', 'max_abs_leaf_first', 'max_abs_leaf_max', 'iterations_in_model']].round(4).to_dict('index'),
-          '| 4.6.0 default', old.loc['default', ['roc_auc', 'train_logloss_last']].round(4).to_dict())
-    rr = pd.read_csv(path + '/results.csv'); lg = rr[rr.algorithm == 'lightgbm'].roc_auc
-    print('   LightGBM vseh 15 ucenj: min', round(lg.min(), 4), 'max', round(lg.max(), 4))
+for lab, res in (('raw', raw_r), ('160', m160_r)):
+    lg = res[res.algorithm == 'lightgbm'].roc_auc
+    print('   LightGBM vseh 15 ucenj', lab, 'min', round(lg.min(), 4), 'max', round(lg.max(), 4))
 
-# 11. Dodatni metriki: točnost in logaritemska izguba -----------------------------------
+# 11. Dodatni meri: točnost in logaritemska izguba -----------------------------------
 # metrics.csv naredi scripts/compute_metrics.py iz shranjenih napovedi (brez ponovnega
 # učenja), povzetke in teste pa src.summary / src.stats z --metric v summary/<metrika>/.
 MET = ['accuracy', 'log_loss']
@@ -360,7 +381,7 @@ t = src([S + f'/{m}/{f}' for m in MET for f in ('overall.csv', 'overall_nonsatur
         + [R + '/metrics.csv'])
 t += r"""\begin{table}[H]
 \centering
-\caption{Dodatni metriki na zbirki OpenML-CC18: povprečna točnost in povprečna logaritemska izguba čez podatkovne množice ter povprečni rang algoritma po posamezni metriki. Pri logaritemski izgubi je boljša nižja vrednost in rang 1 dobi najnižja izguba. Nasičenost množic je določena po ROC-AUC. Algoritmi so urejeni po povprečnem rangu po ROC-AUC (tabela~\ref{tab:skupno}).}
+\caption{Točnost in logaritemska izguba na zbirki OpenML-CC18: povprečje čez podatkovne množice in povprečni rang. Pri logaritemski izgubi je boljša nižja vrednost. Vrstni red algoritmov je po rangu ROC-AUC iz tabele~\ref{tab:skupno}.}
 \label{tab:metrike}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -380,35 +401,9 @@ for algo in ORDER:
 t += "\\hline\n\\end{tabular}\n\\end{table}\n"
 write('tab_metrike.tex', t)
 
-def mmed(path, metric):
-    return pd.read_csv(f"{path}/summary/{metric}/per_dataset.csv").set_index('algorithm')
-mraw = {m: mmed(M_RAW, m) for m in MET}; m160 = {m: mmed(M_160, m) for m in MET}
-def mcell(tab, algo, metric):
-    r = tab.loc[algo]
-    if r.n_failed == r.n_folds: return '\\multicolumn{1}{c}{--}'
-    return f"{n(r[f'{metric}_mean'])} $\\pm$ {n(r[f'{metric}_std'])}"
-t = src([M_RAW + f'/summary/{m}/per_dataset.csv' for m in MET] + [M_160 + f'/summary/{m}/per_dataset.csv' for m in MET],
-        what="naključni gozd in XGBoost iz medic3_raw_v2/medic3_160_v2, ostali iz medic3_raw/medic3_160; "
-             "metrike iz shranjenih napovedi, scripts/compute_metrics.py")
-t += r"""\begin{table}[H]
-\centering
-\caption{Dodatni metriki na podatkovni množici Medic3: povprečna točnost in povprečna logaritemska izguba $\pm$ standardni odklon čez 15 učenj. Pri logaritemski izgubi je boljša nižja vrednost. -- označuje neuspeh vseh učenj. Algoritmi so urejeni kot v tabeli~\ref{tab:medic3}.}
-\label{tab:medic3-metrike}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrrr}
-\hline
- & \multicolumn{2}{c}{""" + str(info['raw']['classes']) + r""" razredov} & \multicolumn{2}{c}{""" + str(info['160']['classes']) + r""" razredov} \\
-Algoritem & točnost & log. izguba & točnost & log. izguba \\
-\hline
-"""
-for algo in MORDER:
-    t += (f"{IME[algo]} & {mcell(mraw['accuracy'], algo, 'accuracy')} & {mcell(mraw['log_loss'], algo, 'log_loss')} & "
-          f"{mcell(m160['accuracy'], algo, 'accuracy')} & {mcell(m160['log_loss'], algo, 'log_loss')} \\\\\n")
-t += "\\hline\n\\end{tabular}\n\\end{table}\n"
-write('tab_medic3_metrike.tex', t)
+mraw = {m: MT['raw'][m] for m in MET}; m160 = {m: MT['160'][m] for m in MET}
 
-print('== Dodatni metriki ==')
+print('== Dodatni meri ==')
 print('metrics_info CC18', {k: info_m[k] for k in ('fits', 'fits_scored', 'max_abs_roc_auc_diff', 'max_row_sum_error')},
       info_m['computed_by'])
 for path in (M_RAW, M_160):
@@ -434,6 +429,45 @@ for lab, path, tabs in (('raw', M_RAW, mraw), ('160', M_160, m160)):
         tt = pd.read_csv(f"{path}/summary/{m}/corrected_ttest_holm.csv")
         print('   neznacilni:', [(r.a, r.b, round(r.mean_diff, 4), r.wins_a, r.wins_b, round(r.p_holm, 4)) for r in tt.itertuples() if not r.significant])
         print('   tabpfn/catboost:', [(r.a, r.b, round(r.mean_diff, 4), r.wins_a, r.wins_b, round(r.p_holm, 4)) for r in tt.itertuples() if {r.a, r.b} == {'tabpfn', 'catboost'}])
+
+# 11b. Občutljivost na nastavitve XGBoosta in LightGBM: privzete, 0,05/200 (glavni protokol)
+#      in 0,05/500. Obe števili dreves poročamo vedno skupaj, nikoli le boljše.
+def set_means(path, algo):
+    q = pd.read_csv(path); q = q[q.algorithm == algo]
+    return q.groupby('dataset')[MM].mean().mean()
+SETTINGS = [('privzete', None), ('\\num{0.05} / 200', '_lr005_n200'), ('\\num{0.05} / 500', '_lr005_n500')]
+NASTAV = {}
+for base in ('xgboost', 'lightgbm'):
+    for label, suffix in SETTINGS:
+        for lab, new, old in (('cc18', BOOST, R_DEF), ('raw', RUNS + '/medic3_raw_boost_lr005', RUNS + '/medic3_raw_v2/combined'),
+                              ('160', RUNS + '/medic3_160_boost_lr005', RUNS + '/medic3_160_v2/combined')):
+            f = (old if suffix is None else new) + '/metrics.csv'
+            NASTAV[(base, label, lab)] = set_means(f, base if suffix is None else base + suffix)
+for base in ('xgboost', 'lightgbm'):  # vrstica 0,05/200 mora biti ista kot v glavnih tabelah
+    for k in MM:
+        main = pd.read_csv(R + '/metrics.csv'); main = main[main.algorithm == base].groupby('dataset')[k].mean().mean()
+        assert abs(NASTAV[(base, SETTINGS[1][0], 'cc18')][k] - main) < 1e-12
+t = src([RUNS + '/{cc18,medic3_raw,medic3_160}_boost_lr005/metrics.csv', RUNS + '/{cc18_v4,medic3_raw_v2,medic3_160_v2}/combined/metrics.csv'],
+        what='privzete nastavitve iz combined/ zadnjih treh, različici s stopnjo učenja 0,05 iz prvih treh zagonov')
+t += r"""\begin{table}[H]
+\centering
+\caption{XGBoost in LightGBM pri privzetih nastavitvah in pri stopnji učenja \num{0.05} z 200 oziroma 500 drevesi: povprečja mer čez """ + str(N) + r""" množic zbirke OpenML-CC18 in čez 15 učenj na podatkovni množici Medic3.}
+\label{tab:nastavitve}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrrrr}
+\hline
+ & & \multicolumn{3}{c}{OpenML-CC18} & \multicolumn{2}{c}{Medic3, 220 razredov} & \multicolumn{2}{c}{Medic3, 160 razredov} \\
+Algoritem & nastavitve & ROC-AUC & točnost & log.\ izg. & ROC-AUC & točnost & ROC-AUC & točnost \\
+\hline
+"""
+for base in ('xgboost', 'lightgbm'):
+    for i, (label, _) in enumerate(SETTINGS):
+        c, r_, h = (NASTAV[(base, label, x)] for x in ('cc18', 'raw', '160'))
+        t += (f"{IME[base] if i == 0 else ''} & {label} & {n(c.roc_auc)} & {n(c.accuracy)} & {n(c.log_loss)} & {n(r_.roc_auc)} & "
+              f"{n(r_.accuracy)} & {n(h.roc_auc)} & {n(h.accuracy)} \\\\\n")
+t += "\\hline\n\\end{tabular}\n\\end{table}\n"
+write('tab_nastavitve.tex', t)
 
 # 12. Materiali: lastnosti podatkovnih množic ----------------------------------------------
 # results/datasets/<nabor>.csv naredi scripts/describe_datasets.py iz podatkov, kot jih
@@ -472,11 +506,11 @@ t += r"""{\scriptsize
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{4.6cm}rrrrrr}
 \caption{Lastnosti podatkovnih množic zbirke OpenML-CC18: identifikator OpenML, število primerov, atributov, kategoričnih atributov in razredov ter delež manjkajočih vrednosti (celic) v odstotkih.}
-\label{tab:cc18-lastnosti} \\
+\label{tab:cc18-lastnosti} \\[4pt]
 \hline
 """ + head + "\\hline\n\\endfirsthead\n\\hline\n" + head + "\\hline\n\\endhead\n\\hline\n\\endfoot\n"
 for _, r in props.sort_values('dataset', key=lambda s: s.str.lower()).iterrows():
-    name = re.sub(r'(?<=[a-z])(?=[A-Z])', r'\\allowbreak ', r.dataset).replace('_', r'\_\allowbreak ')
+    name = ime(r.dataset)
     miss = '0' if r.missing_share == 0 else f"\\num{{{100 * r.missing_share:.2f}}}"
     t += (f"{name} & {r.dataset_id} & \\num{{{r.n_rows}}} & \\num{{{r.n_features}}} & {r.n_categorical} & "
           f"{r.n_classes} & {miss} \\\\\n")
@@ -497,8 +531,9 @@ for mask, col, mk, lab in ((binary, C1, 'o', 'binarne'), (~binary, C2, '^', 'z v
 ax.set_xscale('log'); ax.set_yscale('log')
 fmt = FuncFormatter(lambda v, _: f'{v:,.0f}'.replace(',', ' '))
 ax.xaxis.set_major_formatter(fmt); ax.yaxis.set_major_formatter(fmt)
-ax.axvline(10000, color=MUTED, lw=1.0, ls='--', zorder=1); ax.axhline(500, color=MUTED, lw=1.0, ls='--', zorder=1)
-ax.text(10000 * 1.08, 2.6, 'TabPFN v2: do 10 000 primerov', color=MUTED, fontsize=7.5, va='bottom')
+# Meja 10 000 velja za učne primere (kontekst); pri petkratnem preverjanju je to 12 500 primerov.
+ax.axvline(12500, color=MUTED, lw=1.0, ls='--', zorder=1); ax.axhline(500, color=MUTED, lw=1.0, ls='--', zorder=1)
+ax.text(12500 * 1.08, 2.6, 'TabPFN v2: do 10 000\nučnih primerov', color=MUTED, fontsize=7.5, va='bottom')
 ax.text(420, 500 * 1.12, 'TabPFN v2: do 500 atributov', color=MUTED, fontsize=7.5, va='bottom')
 for name, dx, dy, ha in (('CIFAR_10', -0.12, 0, 'right'), ('numerai28.6', 0, 0.16, 'center')):
     r = props.set_index('dataset').loc[name]
@@ -518,7 +553,8 @@ print('binarnih', int(binary.sum()), '| vsaj en kategoricni', int((props.n_categ
       '| samo kategoricni', int((props.n_categorical == props.n_features).sum()),
       '| z manjkajocimi', int((props.missing_share > 0).sum()), 'najvec %', round(100 * props.missing_share.max(), 2),
       props.loc[props.missing_share.idxmax(), 'dataset'])
-over = {'primerov > 10000': props.n_rows > 10000, 'atributov > 500': props.n_features > 500,
+n_train = props.dataset.map(df.groupby('dataset').n_train.max())
+over = {'ucnih primerov > 10000': n_train > 10000, 'atributov > 500': props.n_features > 500,
         'razredov > 10': props.n_classes > 10}
 print({k: (int(v.sum()), sorted(props.dataset[v])) for k, v in over.items()})
 print('zunaj obmocja TabPFN v2 (katerakoli meja):', int(np.logical_or.reduce(list(over.values())).sum()))
@@ -530,9 +566,10 @@ for f in ('medic3', 'medic3_160'):
 
 # 13. Poskus uglaševanja (zagon cc18_xgb_tuned) ------------------------------------------
 # Vse številke iz summary/tuning_* (scripts/analyze_tuning.py, koda 428167b, izhodi 92b1941),
-# ki uglašeni XGBoost primerja z diplomskimi rezultati cc18_v4/combined na istih foldih.
+# ki uglašeni XGBoost primerja z rezultati glavnega protokola (cc18_boost_lr005/combined) in s
+# privzetim XGBoostom (cc18_v4/combined) na istih foldih.
 TU = RUNS + '/cc18_xgb_tuned/summary'
-IME_T = dict(IME, xgboost='XGBoost (privzeti)', xgboost_tuned='XGBoost (uglašeni)')
+IME_T = dict(IME, xgboost_tuned='XGBoost (uglašeni)')
 tov = pd.read_csv(TU + '/tuning_overall.csv'); twh = pd.read_csv(TU + '/tuning_wilcoxon_holm.csv')
 tpd = pd.read_csv(TU + '/tuning_per_dataset.csv').set_index('dataset')
 def tsub(metric, subset): return tov[(tov.metric == metric) & (tov.subset == subset)].set_index('algorithm')
@@ -541,38 +578,100 @@ w68 = twh[(twh.metric == 'roc_auc') & (twh.subset == 'vsi')].set_index('b')
 N_T, N_T36 = int(a68.n.iloc[0]), int(a36.n.iloc[0])
 # [H] kot pri tabelah Medic3: stoji natanko za odstavkom, ki jo opisuje, in ga ne
 # preseka na prelomu strani (uporabnik, 2026-11-09).
-t = src([TU + '/tuning_overall.csv', TU + '/tuning_wilcoxon_holm.csv'],
-        what='scripts/analyze_tuning.py: zagon cc18_xgb_tuned proti cc18_v4/combined, isti foldi')
+t = src([TU + '/tuning_overall.csv', TU + '/tuning_per_dataset.csv', TU + '/tuning_wilcoxon_holm.csv'],
+        what='scripts/analyze_tuning.py: zagon cc18_xgb_tuned proti cc18_boost_lr005/combined, isti foldi')
 t += r"""\begin{table}[H]
 \centering
-\caption{Uglašeni XGBoost in privzeti algoritmi na """ + str(N_T) + r""" podatkovnih množicah poskusa uglaševanja (od tega """ + str(N_T36) + r""" nenasičenih): povprečni ROC-AUC in povprečni rang med sedmimi algoritmi. Zadnji trije stolpci veljajo za vseh """ + str(N_T) + r""" množic: število množic, na katerih je uglašeni XGBoost boljši oziroma slabši od algoritma v vrstici, velikost učinka $d_z$ (pozitivna, kadar je boljši uglašeni XGBoost) in p-vrednost parnega Wilcoxonovega testa s Holmovim popravkom čez šest primerjav. Z zvezdico so označene razlike, značilne pri $\alpha = 0{,}05$.}
+\caption{Uglašeni XGBoost in algoritmi glavnega protokola na """ + str(N_T) + r""" podatkovnih množicah poskusa uglaševanja (""" + str(N_T36) + r""" nenasičenih): povprečje in mediana ROC-AUC ter povprečni rang med sedmimi algoritmi. Zadnji štirje stolpci primerjajo uglašeni XGBoost z algoritmom v vrstici na vseh """ + str(N_T) + r""" množicah: mediana razlike, zmage in porazi, velikost učinka in p-vrednost Wilcoxonovega testa s Holmovim popravkom.}
 \label{tab:uglasevanje}
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{lrrrrrrl}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lrrrrrrrrrl}
 \hline
- & \multicolumn{2}{c}{""" + str(N_T) + r""" množic} & \multicolumn{2}{c}{""" + str(N_T36) + r""" nenasičenih} & \multicolumn{3}{c}{uglašeni XGBoost proti} \\
-Algoritem & ROC-AUC & rang & ROC-AUC & rang & zmage & $d_z$ & $p_\mathrm{Holm}$ \\
+ & \multicolumn{3}{c}{""" + str(N_T) + r""" množic} & \multicolumn{3}{c}{""" + str(N_T36) + r""" nenasičenih} & \multicolumn{4}{c}{uglašeni XGBoost proti} \\
+Algoritem & povpr. & med. & rang & povpr. & med. & rang & med. & zmage & $d_z$ & $p_\mathrm{Holm}$ \\
 \hline
 """
 for algo in a68.sort_values('mean_rank').index:
-    cells = [n(a68.loc[algo, 'mean']), n(a68.loc[algo, 'mean_rank'], 2), n(a36.loc[algo, 'mean']), n(a36.loc[algo, 'mean_rank'], 2)]
+    cells = [n(a68.loc[algo, 'mean']), n(tpd[algo].median()), n(a68.loc[algo, 'mean_rank'], 2),
+             n(a36.loc[algo, 'mean']), n(tpd.loc[~tpd.saturated, algo].median()), n(a36.loc[algo, 'mean_rank'], 2)]
     if algo in w68.index:
-        r = w68.loc[algo]; cells += [f"{int(r.wins_a)}:{int(r.wins_b)}", ns(r.d_z, 2), e(r.p_holm) + ('$^{*}$' if r.significant else '')]
+        r = w68.loc[algo]
+        cells += [ns((tpd.xgboost_tuned - tpd[algo]).median()), f"{int(r.wins_a)}:{int(r.wins_b)}", ns(r.d_z, 2),
+                  e(r.p_holm) + ('$^{*}$' if r.significant else '')]
     else:
-        cells += ['--', '--', '--']
+        cells += ['--', '--', '--', '--']
     t += IME_T[algo] + ' & ' + ' & '.join(cells) + ' \\\\\n'
 t += "\\hline\n\\end{tabular}\n\\end{table}\n"
 write('tab_uglasevanje.tex', t)
 
+# Dobiček uglaševanja po množicah (mentor, 2026-12: tudi po točnosti in z vizualizacijo).
+def per_set(path, algo, metric):
+    d_ = pd.read_csv(path); return d_[d_.algorithm == algo].groupby('dataset')[metric].mean()
+GAIN = pd.DataFrame({k: per_set(RUNS + '/cc18_xgb_tuned/metrics.csv', 'xgboost_tuned', k)
+                        - per_set(R + '/metrics.csv', 'xgboost', k) for k in ('roc_auc', 'accuracy')}).loc[tpd.index]
+assert abs(GAIN.roc_auc - (tpd.xgboost_tuned - tpd.xgboost)).max() < 1e-12
+
+fig, axes = _subplots(1, 2, figsize=(5.6, 2.7))
+sat_ = tpd.saturated.astype(bool)
+for ax, k, lab in zip(axes, ('roc_auc', 'accuracy'), ('ROC-AUC', 'točnost')):
+    g = GAIN[k].sort_values(); x = np.arange(1, len(g) + 1); sm = sat_.loc[g.index].values
+    ax.axhline(0, color=MUTED, lw=0.8, zorder=1)
+    ax.vlines(x, 0, g.values, color=GRID, lw=1.4, zorder=2)
+    for mask, col, mk, name in ((~sm, C1, 'o', 'nenasičene'), (sm, C2, '^', 'nasičene')):
+        ax.scatter(x[mask], g.values[mask], s=15, c=col, marker=mk, edgecolors='white', linewidths=0.4, zorder=3,
+                   label=f'{name} ({int(mask.sum())})')
+    ax.set_title(lab, fontsize=9, color=INK, loc='left')
+    ax.set_xlabel('množice, urejene po razliki'); ax.set_xlim(0, len(g) + 1); ax.set_xticks([])
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: '0' if abs(v) < 1e-9 else f'{v:+.2f}'.replace('.', ',').replace('-', '−')))
+    ax.grid(True, axis='y', color=GRID, lw=0.5, zorder=0)
+    for s_ in ('top', 'right', 'bottom'): ax.spines[s_].set_visible(False)
+axes[0].set_ylabel('uglašeni − glavni')
+axes[0].legend(frameon=False, loc='upper left', fontsize=8, handletextpad=0.2)
+fig.tight_layout(w_pad=1.5)
+fig.savefig(os.path.join(SLIKE, 'uglasevanje_dobicek.pdf'))
+plt.close(fig)
+
+# Katere vrednosti mreže zmagujejo (tipična odstopanja od privzetih nastavitev).
+tw = pd.read_csv(TU + '/tuning_winners.csv')
+PAR = [('learning_rate', 'stopnja učenja', [0.3, 0.1, 0.03, 0.01]), ('n_estimators', 'število dreves', [100, 200, 500, 1000]),
+       ('min_child_weight', 'najmanjša vsota drugih odvodov v listu', [1, 4]),
+       ('colsample_bylevel', 'delež atributov na nivo', [1, 0.5]), ('subsample', 'delež primerov na drevo', [1, 0.8])]
+t = src([TU + '/tuning_winners.csv'], what='scripts/analyze_tuning.py; zmagovalna nastavitev vsake zunanje delitve')
+t += r"""\begin{table}[H]
+\centering
+\caption{Vrednosti hiperparametrov v zmagovalnih nastavitvah: delež zunanjih delitev, v katerih je bila izbrana posamezna vrednost. Privzeta vrednost je v krepkem tisku.}
+\label{tab:zmagovalci}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrr}
+\hline
+Hiperparameter & vrednost & nenasičene [\%] & nasičene [\%] \\
+\hline
+"""
+for par, label, values in PAR:
+    for i, v in enumerate(values):
+        sh = []
+        for sset in ('nenasičeni', 'nasičeni'):
+            q = tw[(tw.subset == sset) & (tw.parameter == par)]
+            sh.append(100 * q.loc[np.isclose(q.value.astype(float), v), 'count'].sum() / q.n_folds.iloc[0])
+        vs = f"\\num{{{v:g}}}"
+        t += f"{label if i == 0 else ''} & {r'{' + chr(92) + 'bfseries ' + vs + '}' if i == 0 else vs} & {sh[0]:.0f} & {sh[1]:.0f} \\\\\n"
+t += "\\hline\n\\end{tabular}\n\\end{table}\n"
+write('tab_zmagovalci.tex', t)
+
 print('== Uglaševanje (cc18_xgb_tuned/summary) ==')
+for k in ('roc_auc', 'accuracy'):
+    for nm, q in (('vse', GAIN[k]), ('nenas', GAIN.loc[~sat_, k]), ('nas', GAIN.loc[sat_, k])):
+        print('dobicek', k, nm, 'povp', round(q.mean(), 4), 'med', round(q.median(), 4), 'kvartila', q.quantile([.25, .75]).round(4).tolist(),
+              'boljsi', int((q > 0).sum()), 'slabsi', int((q < 0).sum()), 'min', q.idxmin(), round(q.min(), 4), 'max', q.idxmax(), round(q.max(), 4))
 for metric in ('roc_auc', 'accuracy', 'log_loss'):
     for subset in ('vsi', 'nenasičeni', 'nasičeni'):
         s = tsub(metric, subset)
         print(metric, subset, 'povprecje', s['mean'].round(4).to_dict(), 'rang', s.mean_rank.round(2).to_dict())
 print(twh[['metric', 'subset', 'b', 'mean_diff', 'wins_a', 'wins_b', 'p_holm']].round(5).to_string())
 d = tpd.xgboost_tuned - tpd.xgboost
-print('uglaseni - privzeti: najvecji', d.sort_values().tail(4).round(4).to_dict(), 'najmanjsi', d.sort_values().head(3).round(4).to_dict())
+print('uglaseni - glavni: najvecji', d.sort_values().tail(4).round(4).to_dict(), 'najmanjsi', d.sort_values().head(3).round(4).to_dict())
 print('uglaseni pred TabPFN-3.5:', (tpd.xgboost_tuned - tpd.tabpfn)[tpd.xgboost_tuned > tpd.tabpfn].round(5).to_dict(),
       'nasicena:', tpd.saturated[tpd.xgboost_tuned > tpd.tabpfn].to_dict())
 print(open(TU + '/tuning_report.txt', encoding='utf-8').read())
@@ -598,33 +697,74 @@ LGROUPS[1] = (LGROUPS[1][0], f"{N_LB} nasičenih množic")
 LGROUPS[2] = (LGROUPS[2][0], f"vseh {N_LC} množic")
 ARM = {'monotone': 'monotona', 'monotone_noise': 's šumom'}
 SKLEP = {True: 'da', False: 'ne'}
-def pct(x): return '--' if pd.isna(x) else f"\\SI{{{100 * x:.0f}}}{{\\percent}}"
-t = src([LK + '/leakage_tests.csv', LKE + '/leakage_saturated_tests.csv', LKE + '/leakage_all_tests.csv'],
-        what='scripts/analyze_leakage.py, vnaprej določena analiza in njena vnaprej določena razširitev; '
-        'referenca medic3_160_leakage')
+LWHAT_ = ('scripts/analyze_leakage.py, vnaprej določena analiza in njena vnaprej določena razširitev; '
+          'referenca medic3_160_leakage')
+# Tabela 1: absolutne vrednosti. Kontrola (CatBoost) je v vrsticah obeh modelov ista.
+def lpd(f): return pd.read_csv(f)
+LPD = [(lpd(LK + '/leakage_per_dataset.csv'), f"{N_LA} nenasičenih množic"),
+       (lpd(LKE + '/leakage_saturated_per_dataset.csv'), f"{N_LB} nasičenih množic"),
+       (lpd(LKE + '/leakage_all_per_dataset.csv'), f"vseh {N_LC} množic"),
+       (lpd(LK + '/leakage_reference.csv'), "Medic3 s 160 razredi")]
+t = src([LK + '/leakage_per_dataset.csv', LKE + '/leakage_saturated_per_dataset.csv', LKE + '/leakage_all_per_dataset.csv',
+         LK + '/leakage_reference.csv'], what=LWHAT_)
 t += r"""\begin{table}[H]
 \centering
-\caption{Test uhajanja podatkov na podatkovnih množicah zbirke OpenML-CC18 s številskimi atributi: glavni test na """ + str(N_LA) + r""" nenasičenih množicah in razširitev na """ + str(N_LB) + r""" nasičenih ter na vseh """ + str(N_LC) + r""" skupaj (z množico CIFAR\_10). $\Delta$ je padec ROC-AUC temeljnega modela na spremenjeni kopiji, zmanjšan za padec CatBoosta; $p_\mathrm{Holm}$ je p-vrednost enostranskega Wilcoxonovega testa ($\Delta > 0$) s Holmovim popravkom znotraj modela; $d_z$ je povprečje $\Delta$, deljeno z njegovim standardnim odklonom čez množice; izgubljeno je delež povprečne prednosti modela pred CatBoostom, ki ga model na kopiji izgubi (na nasičenih množicah ga zaradi majhne prednosti ne računamo). Stolpca Medic3: $\Delta$ na podatkovni množici Medic3 s 160 razredi in p-vrednost enostranskega popravljenega t-testa, da je manjši od mediane $\Delta$ v skupini. Zadnji stolpec pove, ali je rezultat po vnaprej določenem pravilu skladen s pomnjenjem (značilni sta obe p-vrednosti); pri »ne« ga ne moremo ločiti od splošne občutljivosti modela na preslikavo ali pa test ni značilen.}
-\label{tab:uhajanje}
-\scriptsize
-\setlength{\tabcolsep}{1.8pt}
-\begin{tabular}{llrrlrrrlc}
+\caption{Test uhajanja: povprečni ROC-AUC na izvirnih podatkih in na obeh spremenjenih kopijah ter prednost temeljnega modela pred CatBoostom.}
+\label{tab:uhajanje-auc}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
 \hline
- & & \multicolumn{5}{c}{OpenML-CC18} & \multicolumn{2}{c}{Medic3} & \\
-Model & Preslikava & mediana $\Delta$ & $\Delta > 0$ & $p_\mathrm{Holm}$ & $d_z$ & izgubljeno & $\Delta$ & $p$ & Skladno \\
+ & \multicolumn{3}{c}{ROC-AUC} & \multicolumn{3}{c}{prednost pred CatBoostom} \\
+Model & izvirna & monotona & s šumom & izvirna & monotona & s šumom \\
 \hline
 """
-for g, (tab, label) in enumerate(LGROUPS):
+LEAD = {}
+for tab, label in LPD:
+    t += f"\\multicolumn{{7}}{{l}}{{\\emph{{{label}}}}} \\\\\n"
+    c = tab[tab.model == 'tabpfn'].groupby('arm')[['control_auc_original', 'control_auc_arm']].mean()
+    ctrl = [c.control_auc_original.iloc[0], c.loc['monotone', 'control_auc_arm'], c.loc['monotone_noise', 'control_auc_arm']]
+    t += "CatBoost & " + " & ".join(n(x) for x in ctrl) + " & -- & -- & -- \\\\\n"
+    for mod in ('tabpfn', 'tabicl'):
+        q = tab[tab.model == mod].groupby('arm')[['auc_original', 'auc_arm']].mean()
+        val = [q.auc_original.iloc[0], q.loc['monotone', 'auc_arm'], q.loc['monotone_noise', 'auc_arm']]
+        LEAD[(label, mod)] = [a_ - b_ for a_, b_ in zip(val, ctrl)]
+        t += f"{IME[mod]} & " + " & ".join(n(x) for x in val) + " & " + " & ".join(ns(x) for x in LEAD[(label, mod)]) + " \\\\\n"
+t += "\\hline\n\\end{tabular}\n\\end{table}\n"
+write('tab_uhajanje_auc.tex', t)
+
+# Tabela 2: test.
+ref = pd.read_csv(LK + '/leakage_reference.csv')
+t = src([LK + '/leakage_tests.csv', LKE + '/leakage_saturated_tests.csv', LKE + '/leakage_all_tests.csv'], what=LWHAT_)
+t += r"""\begin{table}[H]
+\centering
+\caption{Test uhajanja: statistika razlike $\Delta$ čez podatkovne množice. Stolpec $p_\mathrm{Medic3}$ je p-vrednost testa, da je $\Delta$ na podatkovni množici Medic3 manjši od mediane $\Delta$ v skupini.}
+\label{tab:uhajanje}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{llrrrrrllc}
+\hline
+ & & \multicolumn{3}{c}{$\Delta$} & & & & & \\
+Model & kopija & povpr. & mediana & kvartila & $\Delta > 0$ & $d_z$ & $p_\mathrm{Holm}$ & $p_\mathrm{Medic3}$ & skladno \\
+\hline
+"""
+for tab, label in LGROUPS:
     t += f"\\multicolumn{{10}}{{l}}{{\\emph{{{label}}}}} \\\\\n"
     for _, r in tab.iterrows():
         consistent = bool(r.significant) and r.reference_p_below_median < 0.05
-        t += (f"{IME[r.model]} & {ARM[r.arm]} & {n(r.median_delta)} & {int(r.n_positive)}/{int(r.n)} & {e(r.p_holm)} & "
-              f"{ns(r.d_z, 2)} & {pct(r.share_lead_lost)} & {n(r.reference_delta)} & {e(r.reference_p_below_median)} & "
-              f"{SKLEP[consistent]} \\\\\n")
+        t += (f"{IME[r.model]} & {ARM[r.arm]} & {n(r.mean_delta)} & {n(r.median_delta)} & {n(r.q1_delta)} / {n(r.q3_delta)} & "
+              f"{int(r.n_positive)}/{int(r.n)} & {n(r.d_z, 2)} & {e(r.p_holm)}{'$^{*}$' if r.significant else ''} & "
+              f"{e(r.reference_p_below_median)} & {SKLEP[consistent]} \\\\\n")
+t += "\\multicolumn{10}{l}{\\emph{Medic3 s 160 razredi (pet delitev)}} \\\\\n"
+for mod in ('tabpfn', 'tabicl'):
+    for arm in ('monotone', 'monotone_noise'):
+        r = ref[(ref.model == mod) & (ref.arm == arm)].iloc[0]
+        t += f"{IME[mod]} & {ARM[arm]} & {n(r.delta)} & -- & -- & {int(r.n_folds_positive)}/5 & -- & -- & -- & -- \\\\\n"
 t += "\\hline\n\\end{tabular}\n\\end{table}\n"
-write('tab_uhajanje.tex', t)
+write('tab_uhajanje.tex', t.replace('\\num{-0.0000}', '\\num{0.0000}'))
 
 print('== Test uhajanja ==')
+for k_, v_ in LEAD.items(): print('prednost', k_, [round(x, 4) for x in v_], 'izgubljeno', [round(1 - x / v_[0], 3) for x in v_[1:]])
 # Zakaj test le na nenasičenih: prednost TabPFN-3.5 pred CatBoostom po nasičenosti (pivot.csv).
 for lab, mask in (('nasičene', pv.saturated), ('nenasičene', ~pv.saturated)):
     lead = (pv.tabpfn - pv.catboost)[mask]
@@ -647,8 +787,8 @@ ax.set_xscale('log')
 ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f'{v:,.0f}'.replace(',', ' ')))
 ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f'{v:.2f}'.replace('.', ',')))
 ax.axhline(0, color=AXIS, lw=1.0, zorder=1)
-ax.axvline(10000, color=MUTED, lw=1.0, ls='--', zorder=1)
-ax.text(10000 * 1.08, 0.068, 'TabPFN v2: do 10 000 primerov', color=MUTED, fontsize=7.5, va='top')
+ax.axvline(12500, color=MUTED, lw=1.0, ls='--', zorder=1)  # 10 000 učnih primerov
+ax.text(12500 * 1.08, 0.068, 'TabPFN v2: do 10 000\nučnih primerov', color=MUTED, fontsize=7.5, va='top')
 ax.set_xlabel('število primerov'); ax.set_ylabel('prednost (ROC-AUC)')
 ax.set_xlim(350, 2e5)
 ax.grid(True, axis='y', which='major', color=GRID, lw=0.5, zorder=0)
@@ -676,12 +816,12 @@ LIT = [('catboost', 'CatBoost'), ('lightgbm', 'LightGBM'), ('xgboost', 'XGBoost'
        ('xgboost_tuned', 'XGBoost (uglašeni)'), ('random_forest', 'Naključni gozd'),
        ('tabpfn', 'TabPFN (3.5 / v2)')]
 LSRC = [S + '/literature_overall.csv', S + '/literature_by_domain.csv']
-LWHAT = ('scripts/compare_literature.py: cc18_v4/combined in cc18_xgb_tuned proti '
+LWHAT = ('scripts/compare_literature.py: cc18_boost_lr005/combined in cc18_xgb_tuned proti '
          'results/literature/hollmann2025_tabzilla.csv, domene iz results/datasets/cc18_domains.csv')
 t = src(LSRC, what=LWHAT)
 t += r"""\begin{table}[htbp]
 \centering
-\caption{Naši in objavljeni rezultati na """ + str(N_L) + r""" podatkovnih množicah zbirke OpenML-CC18, ki so tudi v dodatnem gradivu članka o modelu TabPFN v2~\cite{hollmann2025tabpfn}: povprečni ROC-AUC, povprečna razlika in mediana razlike (naš $-$ objavljeni), velikost učinka $d_z$, p-vrednost dvostranskega Wilcoxonovega testa s Holmovim popravkom čez šest primerjav ter Pearsonov koeficient korelacije $r$ med našim in objavljenim ROC-AUC čez množice. Z zvezdico so označene razlike, značilne pri $\alpha = 0{,}05$. Objavljeni ansambli so uglašeni; naši imajo privzete nastavitve, razen uglašenega XGBoosta iz poskusa uglaševanja. Naš TabPFN-3.5 primerjamo z objavljenim TabPFN v2.}
+\caption{Naši in objavljeni rezultati na """ + str(N_L) + r""" skupnih podatkovnih množicah zbirke OpenML-CC18: povprečni ROC-AUC, povprečna razlika in mediana razlike (naš $-$ objavljeni), velikost učinka, p-vrednost Wilcoxonovega testa s Holmovim popravkom in Pearsonov koeficient korelacije $r$. Objavljeni ansambli~\cite{hollmann2025tabpfn} so uglašeni.}
 \label{tab:literatura}
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
@@ -699,7 +839,7 @@ t += "\\hline\n\\end{tabular}\n\\end{table}\n"
 write('tab_literatura.tex', t)
 
 t = src(LSRC, what=LWHAT)
-t += r"""\begin{table}[htbp]
+t += r"""\begin{table}[H]
 \centering
 \caption{Povprečna razlika ROC-AUC (naš $-$ objavljeni) po podatkovnih domenah na """ + str(N_L) + r""" skupnih množicah; $n$ je število množic v domeni. Z zvezdico so označene razlike, značilne po dvostranskem Wilcoxonovem testu s Holmovim popravkom čez šest primerjav v domeni ($\alpha = 0{,}05$); domene z manj kot petimi množicami nismo testirali. Razvrstitev množic v domene je v tabeli~\ref{tab:domene}.}
 \label{tab:literatura-domene}
@@ -708,7 +848,7 @@ t += r"""\begin{table}[htbp]
 \begin{tabular}{>{\raggedright\arraybackslash}p{2.5cm}rrrrrrr}
 \hline
  & & & & \multicolumn{2}{c}{XGBoost} & Naključni & \\
-Domena & $n$ & CatBoost & LightGBM & privzeti & uglašeni & gozd & TabPFN \\
+Domena & $n$ & CatBoost & LightGBM & glavni & uglašeni & gozd & TabPFN \\
 \hline
 """
 for g in DOMENE + ['Skupaj']:
@@ -721,8 +861,6 @@ t += "\\hline\n\\end{tabular}\n\\end{table}\n"
 write('tab_literatura_domene.tex', t)
 
 # Priloga: razvrstitev vseh 72 množic v domene; prvi stolpec so množice primerjave.
-def ime(s):
-    return re.sub(r'(?<=[a-z])(?=[A-Z])', r'\\allowbreak ', s).replace('_', r'\_\allowbreak ')
 t = src([DS + '/cc18_domains.csv', S + '/literature_per_dataset.csv'],
         what='ročna razvrstitev po izvoru podatkov iz opisa množice na OpenML; scripts/compare_literature.py')
 t += r"""\begin{table}[htbp]
