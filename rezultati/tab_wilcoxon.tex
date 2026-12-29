@@ -1,30 +1,30 @@
 % Samodejno iz Diplomsko-delo_Koda/results/runs/cc18_v4/combined/summary/wilcoxon_holm.csv, results/runs/cc18_v4/combined/summary/wilcoxon_holm_nonsaturated.csv (zbirka cc18_v4/combined: naključni gozd in XGBoost iz cc18_v4, commit 8b601d1, ostali iz cc18_v3, commit 69cc51e). Ne urejaj na roko.
 \begin{table}[H]
 \centering
-\caption{Parni Wilcoxonovi testi predznačenih rangov s Holmovim popravkom. Razlika je povprečna razlika ROC-AUC (prvi minus drugi algoritem) čez podatkovne množice, na katerih sta uspela oba; zmage so število množic, na katerih je boljši prvi oziroma drugi. Z zvezdico so označene razlike, značilne pri $\alpha = 0{,}05$.}
+\caption{Parni Wilcoxonovi testi predznačenih rangov s Holmovim popravkom. Razlika je povprečna razlika ROC-AUC (prvi minus drugi algoritem) čez podatkovne množice, na katerih sta uspela oba; $d_z$ je velikost učinka, povprečna razlika, deljena s standardnim odklonom razlik (podrazdelek~\ref{sec:statistika}); zmage so število množic, na katerih je boljši prvi oziroma drugi. Z zvezdico so označene razlike, značilne pri $\alpha = 0{,}05$.}
 \label{tab:wilcoxon}
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{lrrlrrl}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrlrrrl}
 \hline
- & \multicolumn{3}{c}{vseh 72 množic} & \multicolumn{3}{c}{37 nenasičenih množic} \\
-Par algoritmov & razlika & zmage & $p_\mathrm{Holm}$ & razlika & zmage & $p_\mathrm{Holm}$ \\
+ & \multicolumn{4}{c}{vseh 72 množic} & \multicolumn{4}{c}{37 nenasičenih množic} \\
+Par algoritmov & razlika & $d_z$ & zmage & $p_\mathrm{Holm}$ & razlika & $d_z$ & zmage & $p_\mathrm{Holm}$ \\
 \hline
-TabPFN-3.5 -- TabICL & \num{0.0025} & 45:23 & \num{0.0018}$^{*}$ & \num{0.0041} & 29:8 & \num{0.0026}$^{*}$ \\
-TabPFN-3.5 -- CatBoost & \num{0.0133} & 69:3 & \num{1.5e-11}$^{*}$ & \num{0.0220} & 36:1 & \num{3.5e-10}$^{*}$ \\
-TabPFN-3.5 -- LightGBM & \num{0.0194} & 71:1 & \num{2.5e-12}$^{*}$ & \num{0.0325} & 37:0 & \num{2.2e-10}$^{*}$ \\
-TabPFN-3.5 -- XGBoost & \num{0.0209} & 71:1 & \num{2.5e-12}$^{*}$ & \num{0.0361} & 37:0 & \num{2.2e-10}$^{*}$ \\
-TabPFN-3.5 -- Naključni gozd & \num{0.0232} & 72:0 & \num{2.5e-12}$^{*}$ & \num{0.0366} & 37:0 & \num{2.2e-10}$^{*}$ \\
-TabICL -- CatBoost & \num{0.0109} & 66:6 & \num{4.0e-10}$^{*}$ & \num{0.0179} & 34:3 & \num{7.5e-08}$^{*}$ \\
-TabICL -- LightGBM & \num{0.0170} & 69:3 & \num{3.1e-11}$^{*}$ & \num{0.0284} & 35:2 & \num{9.2e-09}$^{*}$ \\
-TabICL -- XGBoost & \num{0.0184} & 69:3 & \num{1.5e-11}$^{*}$ & \num{0.0321} & 35:2 & \num{2.0e-09}$^{*}$ \\
-TabICL -- Naključni gozd & \num{0.0208} & 69:3 & \num{1.5e-11}$^{*}$ & \num{0.0325} & 35:2 & \num{1.6e-09}$^{*}$ \\
-CatBoost -- LightGBM & \num{0.0061} & 58:14 & \num{4.0e-07}$^{*}$ & \num{0.0105} & 29:8 & \num{4.9e-05}$^{*}$ \\
-CatBoost -- XGBoost & \num{0.0075} & 56:16 & \num{9.6e-07}$^{*}$ & \num{0.0142} & 33:4 & \num{1.9e-06}$^{*}$ \\
-CatBoost -- Naključni gozd & \num{0.0099} & 65:7 & \num{3.7e-08}$^{*}$ & \num{0.0146} & 33:4 & \num{4.9e-05}$^{*}$ \\
-LightGBM -- XGBoost & \num{0.0014} & 41:31 & \num{0.2349} & \num{0.0037} & 24:13 & \num{0.0262}$^{*}$ \\
-LightGBM -- Naključni gozd & \num{0.0038} & 51:21 & \num{0.0570} & \num{0.0041} & 22:15 & \num{0.6468} \\
-XGBoost -- Naključni gozd & \num{0.0024} & 45:27 & \num{0.2349} & \num{0.0004} & 19:18 & \num{0.6468} \\
+TabPFN-3.5 -- TabICL & \num{0.0025} & \num{0.40} & 45:23 & \num{0.0018}$^{*}$ & \num{0.0041} & \num{0.52} & 29:8 & \num{0.0026}$^{*}$ \\
+TabPFN-3.5 -- CatBoost & \num{0.0133} & \num{0.78} & 69:3 & \num{1.5e-11}$^{*}$ & \num{0.0220} & \num{1.24} & 36:1 & \num{3.5e-10}$^{*}$ \\
+TabPFN-3.5 -- LightGBM & \num{0.0194} & \num{0.83} & 71:1 & \num{2.5e-12}$^{*}$ & \num{0.0325} & \num{1.41} & 37:0 & \num{2.2e-10}$^{*}$ \\
+TabPFN-3.5 -- XGBoost & \num{0.0209} & \num{0.83} & 71:1 & \num{2.5e-12}$^{*}$ & \num{0.0361} & \num{1.47} & 37:0 & \num{2.2e-10}$^{*}$ \\
+TabPFN-3.5 -- Naključni gozd & \num{0.0232} & \num{0.69} & 72:0 & \num{2.5e-12}$^{*}$ & \num{0.0366} & \num{1.10} & 37:0 & \num{2.2e-10}$^{*}$ \\
+TabICL -- CatBoost & \num{0.0109} & \num{0.74} & 66:6 & \num{4.0e-10}$^{*}$ & \num{0.0179} & \num{1.16} & 34:3 & \num{7.5e-08}$^{*}$ \\
+TabICL -- LightGBM & \num{0.0170} & \num{0.78} & 69:3 & \num{3.1e-11}$^{*}$ & \num{0.0284} & \num{1.26} & 35:2 & \num{9.2e-09}$^{*}$ \\
+TabICL -- XGBoost & \num{0.0184} & \num{0.77} & 69:3 & \num{1.5e-11}$^{*}$ & \num{0.0321} & \num{1.29} & 35:2 & \num{2.0e-09}$^{*}$ \\
+TabICL -- Naključni gozd & \num{0.0208} & \num{0.63} & 69:3 & \num{1.5e-11}$^{*}$ & \num{0.0325} & \num{0.98} & 35:2 & \num{1.6e-09}$^{*}$ \\
+CatBoost -- LightGBM & \num{0.0061} & \num{0.54} & 58:14 & \num{4.0e-07}$^{*}$ & \num{0.0105} & \num{0.75} & 29:8 & \num{4.9e-05}$^{*}$ \\
+CatBoost -- XGBoost & \num{0.0075} & \num{0.53} & 56:16 & \num{9.6e-07}$^{*}$ & \num{0.0142} & \num{0.85} & 33:4 & \num{1.9e-06}$^{*}$ \\
+CatBoost -- Naključni gozd & \num{0.0099} & \num{0.41} & 65:7 & \num{3.7e-08}$^{*}$ & \num{0.0146} & \num{0.54} & 33:4 & \num{4.9e-05}$^{*}$ \\
+LightGBM -- XGBoost & \num{0.0014} & \num{0.23} & 41:31 & \num{0.2349} & \num{0.0037} & \num{0.51} & 24:13 & \num{0.0262}$^{*}$ \\
+LightGBM -- Naključni gozd & \num{0.0038} & \num{0.18} & 51:21 & \num{0.0570} & \num{0.0041} & \num{0.17} & 22:15 & \num{0.6468} \\
+XGBoost -- Naključni gozd & \num{0.0024} & \num{0.11} & 45:27 & \num{0.2349} & \num{0.0004} & \num{0.02} & 19:18 & \num{0.6468} \\
 \hline
 \end{tabular}
 \end{table}

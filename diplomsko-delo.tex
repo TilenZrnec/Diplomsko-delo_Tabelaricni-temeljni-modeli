@@ -1151,6 +1151,33 @@ priporočata desetkrat ponovljeno desetkratno prečno
 preverjanje~\cite{bouckaert2004evaluating}; naše trikrat ponovljeno petkratno
 preverjanje je veljavna, a manj ponovljiva izbira.
 
+% Velikost učinka: Diplomsko-delo_Koda/src/stats.py, paired_effect (koda 7c9e5f7), v
+% stolpcih d_z, median_diff, q1_diff, q3_diff datotek wilcoxon_holm*.csv in
+% corrected_ttest_holm.csv; enako v scripts/analyze_tuning.py, compare_literature.py,
+% analyze_leakage.py. lakens2013calculating (prebrano v polnem besedilu 2026-12-28):
+% d_z »the unit of analysis is no longer X or Y, but their difference«, števec povprečje
+% razlik, imenovalec standardni odklon razlik; velikosti učinka sporočajo »practical
+% significance ... instead of only reporting the statistical significance«; meje
+% 0,2/0,5/0,8 »are arbitrary and should not be interpreted rigidly«. Medic3: d_z =
+% t * sqrt(1/m + n2/n1) (izpeljava iz formule zgoraj); TabPFN-3.5 proti CatBoostu na
+% medic3_160_v2/combined: razlika ROC-AUC 0,0015, d_z 1,87 (corrected_ttest_holm.csv).
+P-vrednost pove, ali je razlika značilna, ne pa, kako velika je. Zato ob vsaki
+parni primerjavi poročamo tudi velikost učinka~\cite{lakens2013calculating}:
+povprečje in mediano razlik metrike ter Cohenov $d_z$, ki je povprečje parnih
+razlik, deljeno z njihovim standardnim
+odklonom~\cite{lakens2013calculating}. Cohenov $d_z$ torej pove, kako velika je
+povprečna razlika v primerjavi z njenim nihanjem med podatkovnimi množicami.
+Cohenove meje \num{0.2}, \num{0.5} in \num{0.8} za majhen, srednji in velik
+učinek so poljubne in jih ne gre razlagati togo~\cite{lakens2013calculating},
+zato $d_z$ vedno navajamo skupaj z absolutno razliko. Na podatkovni množici
+Medic3 so razlike izračunane na delitvah istih podatkov s prekrivajočimi se
+učnimi deli, zato so med seboj povezane~\cite{nadeau2003inference} in njihov
+standardni odklon ne meri nihanja med različnimi podatki. Zato je $d_z$ velik
+že pri majhni razliki: TabPFN-3.5 in CatBoost se na različici s 160
+razredi razlikujeta za \num{0.0015} ROC-AUC, $d_z$ pa je \num{1.87}. Tak $d_z$
+ni primerljiv s tistim čez podatkovne množice, zato na podatkovni množici
+Medic3 poročamo le absolutne razlike.
+
 \section{Politika predobdelave}
 \label{sec:predobdelava}
 % Pravilo in revizija: Diplomsko-delo_Koda/CLAUDE.md, Preprocessing policy;
@@ -1488,7 +1515,12 @@ množice v obeh vrednotenjih lahke oziroma težke. Naši privzeti ansambli so od
 objavljenih uglašenih v povprečju slabši za \num{0.0044} (CatBoost) do
 \num{0.0125} (XGBoost), mediane zaostanka pa so le od \num{0.0010} do
 \num{0.0024}. Na večini množic je zaostanek torej majhen, povprečje pa
-zvišajo posamezne množice z večjo razliko. Zaostanek je pričakovan učinek uglaševanja, kar kaže XGBoost iz
+zvišajo posamezne množice z večjo razliko. Vse razlike so po Wilcoxonovem testu
+s Holmovim popravkom značilne ($p_\mathrm{Holm} \le \num{5.3e-4}$, $|d_z|$ od
+\num{0.34} do \num{0.58}).
+% literature_overall.csv, stolpca d_z in p_holm (scripts/compare_literature.py,
+% koda 7c9e5f7; MIN_TEST = 5, Holm čez 6 parov znotraj skupine).
+Zaostanek je pričakovan učinek uglaševanja, kar kaže XGBoost iz
 našega poskusa uglaševanja (razdelek~\ref{sec:rez-uglasevanje}): uglašeni je
 od objavljenega slabši za \num{0.0036}, privzeti pa za \num{0.0125}. Večji del
 razlike torej pojasni uglaševanje, preostanek pa je lahko posledica drugačnega
@@ -1511,7 +1543,7 @@ množici.
 \input{rezultati/tab_literatura_domene.tex}
 
 Tabela~\ref{tab:literatura-domene} prikazuje razlike po podatkovnih domenah,
-torej po področjih, iz katerih podatki izvirajo. Objavljene razvrstitve množic
+torej po področjih izvora podatkov. Objavljene razvrstitve množic
 zbirke po domenah nismo našli, zato smo šest domen določili sami in vanje
 razvrstili množice po izvoru podatkov, kot ga navaja opis množice na
 platformi OpenML; razvrstitev je v
@@ -1524,7 +1556,14 @@ računalništva in besedil (\num{0.0277}), sledi mu domena poslovanja in družbe
 (\num{0.0254}). V tej domeni uglaševanje razliko odpravi: naš uglašeni XGBoost
 je enak objavljenemu (\num[retain-explicit-plus]{+0.0001}).
 Domene obsegajo od 4 do 16 množic, zato povprečja po domenah le opisujejo, kje
-so razlike večje, in jih ne posplošujemo.
+so razlike večje, in jih ne posplošujemo. Značilne so le razlike v domeni slik
+in signalov ter pri modelu XGBoost v domeni računalništva in besedil.
+% literature_by_domain.csv, stolpca p_holm in significant; domena iger in umetnih
+% podatkov (4 množice) ni testirana (p NaN). Najmanjša mogoča p-vrednost dvostranskega
+% Wilcoxonovega testa na šestih množicah je 2/2^6 = 0,03125 (točna porazdelitev, vse
+% razlike istega predznaka; lastna izpeljava), po Holmovem popravku čez 6 primerjav
+% 0,1875 (ujema se s p_holm pri LightGBM v domeni poslovanja in družbe): domeni s šestimi
+% množicami značilnosti ne moreta doseči.
 
 %=========================================================================
 \chapter{Rezultati}
@@ -1655,7 +1694,22 @@ povprečna razlika ROC-AUC pa znaša zgolj \num{0.0025}.
 % summary/wilcoxon_holm.csv).
 
 \input{rezultati/tab_wilcoxon.tex}
-% Tabela je na koncu razdelka, za odstavkom, ki jo opisuje (uporabnik, 2026-11-08).
+
+Značilne razlike niso enako velike, kar pokaže velikost učinka $d_z$ v
+tabeli~\ref{tab:wilcoxon}. Prednost temeljnih modelov pred drevesnimi ansambli
+ima na vseh podatkovnih množicah $d_z$ od \num{0.63} do \num{0.83}, na
+nenasičenih pa od \num{0.98} do \num{1.47}. Pred najboljšim ansamblom,
+CatBoostom, ima TabPFN-3.5 na vseh množicah mediano prednosti \num{0.0050}, na
+nenasičenih pa \num{0.0183}. Razlika med temeljnima modeloma je manjša: $d_z$
+je \num{0.40}, mediana razlike pa le \num{0.0001}, ker sta modela na mnogih
+množicah skoraj enaka. Značilna je zato, ker je TabPFN-3.5 boljši na večini
+množic, ne zato, ker bi bil na njih izrazito boljši.
+% Mediane: stolpec median_diff v summary/wilcoxon_holm.csv in
+% wilcoxon_holm_nonsaturated.csv (TabPFN-3.5 - CatBoost 0,0050 / 0,0183; TabPFN-3.5 -
+% TabICL 0,0001, četrtini -0,0000 in 0,0033); d_z iz istih datotek (src/stats.py,
+% paired_effect, koda 7c9e5f7).
+% Tabela stoji za odstavkom, ki jo uvede, odstavek o velikosti učinka pa za njo
+% (uporabnik, 2026-11-08: tabela za odstavkom, ki jo opisuje).
 \FloatBarrier
 
 \section{Točnost in logaritemska izguba}
@@ -1717,6 +1771,19 @@ naključnim gozdom sta na vseh podatkovnih množicah značilni po dve od treh
 razlik (pri točnosti ni značilen par naključni gozd--XGBoost, pri logaritemski
 izgubi par LightGBM--XGBoost), na nenasičenih pa pri nobeni od obeh metrik ni
 značilen noben par med njimi.
+
+Velikosti učinka so podobne kot pri ROC-AUC. Prednost temeljnih modelov pred
+drevesnimi ansambli ima na vseh podatkovnih množicah pri točnosti $d_z$ od
+\num{0.70} do \num{0.88}, pri logaritemski izgubi pa od \num{0.46} do
+\num{0.92}. Najmanjši $d_z$ ima prednost pred naključnim gozdom, čeprav je ta po
+logaritemski izgubi izrazito zadnji, ker so razlike do njega med množicami zelo
+neenakomerne. Razlika med TabPFN-3.5 in TabICL ima $d_z$ \num{0.42} pri
+točnosti in \num{0.36} pri logaritemski izgubi.
+% d_z: stolpec d_z v summary/accuracy/wilcoxon_holm.csv in summary/log_loss/
+% wilcoxon_holm.csv (cc18_v4/combined; pri logaritemski izgubi je d_z izračunan iz
+% razlik a - b, absolutno vrednost poročamo kot prednost). Naključni gozd pri
+% logaritemski izgubi: povprečna razlika 0,26-0,27, d_z 0,46-0,47, torej standardni
+% odklon razlik okoli 0,58.
 % Izenačitve (stolpec ties v summary/accuracy/wilcoxon_holm.csv): enaka povprečna
 % točnost obeh temeljnih modelov na MiceProtein, analcatdata_authorship,
 % banknote-authentication (vse 1,0) in mfeat-pixel; Wilcoxonov test jih upošteva
@@ -2024,12 +2091,13 @@ s povprečno razliko ROC-AUC \num{0.0083} in mediano \num{0.0016}. Razliko smo
 preverili s parnim Wilcoxonovim testom predznačenih rangov, ki primerja le ta
 dva modela: vsaka od 68 množic prispeva par povprečnih ROC-AUC čez 15 zunanjih
 delitev ($p = \num{1.6e-10}$; s Holmovim popravkom čez šest primerjav v
-tabeli~\ref{tab:uglasevanje} $p_\mathrm{Holm} = \num{7.9e-10}$).
+tabeli~\ref{tab:uglasevanje} $p_\mathrm{Holm} = \num{7.9e-10}$), velikost
+učinka pa je $d_z = \num{0.62}$.
 % Dvostranski test, zero_method="zsplit" (analyze_tuning.py, wilcoxon); nepopravljeni
-% p iz tuning_report.txt, p_Holm iz tuning_wilcoxon_holm.csv.
+% p in d_z iz tuning_report.txt, p_Holm iz tuning_wilcoxon_holm.csv.
 Dobiček je skoraj ves na nenasičenih množicah, kjer znaša
-povprečno \num{0.0141} (boljši na 33 od 36), na nasičenih pa \num{0.0018} (boljši
-na 28 od 32). Največji je na množicah kc2 (\num{0.0535}),
+povprečno \num{0.0141} (boljši na 33 od 36, $d_z = \num{0.91}$), na nasičenih pa
+\num{0.0018} (boljši na 28 od 32, $d_z = \num{0.33}$). Največji je na množicah kc2 (\num{0.0535}),
 blood-transfusion-service-center (\num{0.0493}), diabetes (\num{0.0414}) in cmc
 (\num{0.0392}). Opazno slabši od privzetega je bil uglašeni XGBoost le na
 množici ilpd (\num{-0.0088}): notranje preverjanje je dobiček obetalo v vseh 15
@@ -2042,7 +2110,9 @@ CatBoost (\num{0.9260} proti \num{0.9255}), po povprečnem rangu pa tik za njim
 $p_\mathrm{Holm} = \num{0.52}$). Od modela LightGBM, naključnega gozda in
 privzetega modela XGBoost je uglašeni XGBoost značilno boljši, od obeh
 temeljnih modelov pa značilno slabši: od TabPFN-3.5 na 66 in od TabICL na 62 od
-68 množic. Pred modelom TabPFN-3.5 je le na dveh nasičenih množicah,
+68 množic. Zaostanek za temeljnima modeloma je večji učinek ($d_z$ \num{-0.81}
+in \num{-0.70}) od dobička uglaševanja ($d_z$ \num{0.62}), razlika s CatBoostom
+pa je zanemarljiva ($d_z = \num{0.07}$). Pred modelom TabPFN-3.5 je le na dveh nasičenih množicah,
 tic-tac-toe in wall-robot-navigation, obakrat za manj kot \num{0.0004}.
 Povprečni zaostanek za TabPFN-3.5 se z uglaševanjem zmanjša z \num{0.0218} na
 \num{0.0135}, torej za \SI{38}{\percent}; na nenasičenih množicah se zmanjša za
@@ -2096,8 +2166,11 @@ vozlišču, skupaj \num{197} ur na osmih procesorskih jedrih.
 % za referenco 1186a57), PROVENANCE.md (potrdila, preverbe), summary/leakage_tests.csv
 % in leakage_report.txt (scripts/analyze_leakage.py, rezultat 0bdf444); referenca
 % results/runs/medic3_160_leakage. Raziskovalni del: summary/leakage_exploratory*
-% (scripts/explore_leakage.py, koda 428167b, izhodi 92b1941). Tabela tab_uhajanje.tex
-% in izpis generiraj_rezultate.py, razdelek 14.
+% (scripts/explore_leakage.py, koda 428167b, izhodi 92b1941). Razširitev:
+% results/runs/cc18_leakage_ext (DESIGN.md, zapisan pred zagonom, koda 5e822e9;
+% PROVENANCE.md; summary/leakage_saturated_* = skupina 29 nasičenih,
+% summary/leakage_all_* = vseh 64; analiza 7c9e5f7, izhodi 2f18119). Tabela
+% tab_uhajanje.tex in izpis generiraj_rezultate.py, razdelek 14.
 
 TabPFN-3.5 je na zbirki OpenML-CC18 najuspešnejši algoritem
 (razdelek~\ref{sec:rez-skupno}). Podatkovne množice zbirke so javne že od leta
@@ -2185,10 +2258,10 @@ petih delitvah (podrazdelek~\ref{sec:statistika}). Primerjava zapomnjenih in
 novih podatkovnih množic je osrednji del zasnove Bordta in
 sodelavcev~\cite{bordt2024elephants}, samo pravilo pa je naše.
 
-Test smo izvedli na 34 nenasičenih podatkovnih množicah zbirke OpenML-CC18.
-Nasičenih množic nismo vključili: na njih najboljši algoritem doseže ROC-AUC
-vsaj \num{0.995}, prednost modela TabPFN-3.5 pred CatBoostom pa je povprečno
-le \num{0.0042} (na nenasičenih \num{0.0220}), zato je vprašanje, ali je ta
+Glavni test smo izvedli na 34 nenasičenih podatkovnih množicah zbirke
+OpenML-CC18. Na nasičenih množicah najboljši algoritem doseže ROC-AUC vsaj
+\num{0.995}, prednost modela TabPFN-3.5 pred CatBoostom pa je povprečno le
+\num{0.0042} (na nenasičenih \num{0.0220}), zato je vprašanje, ali je ta
 prednost umetno povečana, pomembno predvsem na nenasičenih množicah.
 % Utemeljitev je naša (DESIGN.md: izbiro 36 nenasičenih je odobril mentor). Številke:
 % izpis generiraj_rezultate.py, razdelek 14 (cc18_v4/combined/summary/pivot.csv, 35
@@ -2196,48 +2269,85 @@ prednost umetno povečana, pomembno predvsem na nenasičenih množicah.
 % (najboljši ansambel 0,9506), zato ne trdimo, da je prednost tam povsod omejena.
 Od 37 nenasičenih smo izpustili CIFAR\_10 zaradi računske zahtevnosti ter
 analcatdata\_dmft in connect-4, ki nimata nobenega številskega atributa, zato
-ju preslikava ne spremeni. Uporabili smo petkratno stratificirano prečno
+ju preslikava ne spremeni. Po glavnem testu smo test razširili na preostalih 30
+množic s številskimi atributi, torej na 29 nasičenih in na CIFAR\_10. Zasnovo
+razširitve smo prav tako zapisali pred njenim zagonom: parametri in pravilo
+ostanejo enaki, test pa ponovimo na 29 nasičenih množicah in na vseh 64
+skupaj. Uporabili smo petkratno stratificirano prečno
 preverjanje brez ponovitev, in sicer pet delitev prve ponovitve glavnega
 protokola s semenom modela 42; vsak model se na vsaki različici podatkovne
-množice torej uči petkrat, skupaj je to 1530 učenj (34 množic, 3 različice,
+množice torej uči petkrat, skupaj je to 2880 učenj (64 množic, 3 različice,
 3 modeli, 5 delitev). Ker so delitve iste, izvirna različica ponovi rezultate
 glavne primerjave do razlik zaradi strojne opreme (največ \num{0.0044} na
 posameznem učenju).
 % config.yaml, leakage.repeats = 1 (foldi 0-4 diplomskih zagonov); DESIGN.md, Foldi;
-% cc18_leakage/results.csv: 1530 vrstic.
+% cc18_leakage/results.csv: 1530 vrstic, cc18_leakage_ext/results.csv: 1350 vrstic.
+% Razširitev: cc18_leakage_ext/DESIGN.md (skupine A = 34, B = 29 nasičenih, C = 64;
+% velikost učinka d_z in delež izgubljene prednosti, pri B brez deleža).
 Vse tri različice podatkovne množice so tekle v istem opravilu na istem vozlišču.
 % PROVENANCE.md cc18_leakage, Preverbe: izvirna različica proti cc18_v4/combined
 % (foldi 0-4): TabPFN-3.5 enak v 167/170 (do 9,3e-5), TabICL v 95/170 (do 4,4e-3),
-% CatBoost v 165/170 (numerai28.6 na drugem vozlišču, do 2,9e-3).
+% CatBoost v 165/170 (numerai28.6 na drugem vozlišču, do 2,9e-3). Razširitev
+% (cc18_leakage_ext/PROVENANCE.md): CatBoost 150/150 enak, TabPFN-3.5 do 8,6e-7,
+% TabICL do 6,1e-5.
 
 \subsection{Rezultati}
 
 Rezultate vnaprej določenega testa povzema tabela~\ref{tab:uhajanje}. Padec
-kontrole ob monotoni preslikavi je bil zanemarljiv (mediana \num{4.4e-7},
-največ \num{0.0013}), CatBoost torej preslikave skoraj ne zazna.
+kontrole ob monotoni preslikavi je bil zanemarljiv (na 34 nenasičenih množicah
+mediana \num{4.4e-7}, največ \num{0.0013}), CatBoost torej preslikave skoraj ne
+zazna.
 % Največji padec kontrole 0,001346 (Bioresponse), summary/leakage_per_dataset.csv;
 % na Medic3 TabPFN-3.5 ob šumu izgubi 0,0024, CatBoost 0,0028 (leakage_reference.csv).
-TabPFN-3.5 je na spremenjenih kopijah izgubil značilno več od CatBoosta: ob monotoni
-preslikavi je bila mediana $\Delta$ \num{0.0026} (pozitiven $\Delta$ na 29 od 34
-množic, $p_\mathrm{Holm} = \num{7.7e-7}$), ob preslikavi s šumom \num{0.0025} (23
-od 34, $p_\mathrm{Holm} = \num{0.011}$). Na množici Medic3 TabPFN-3.5 ni izgubil
-več od CatBoosta ($\Delta$ \num{-0.0002} oziroma \num{-0.0004}), kar je značilno manj od
-mediane na zbirki OpenML-CC18. Po vnaprej določenem pravilu je rezultat zato
-skladen s pomnjenjem. TabICL se je ob monotoni preslikavi odzval enako (mediana
+% Razširitev: padec kontrole na 29 nasičenih mediana 0, največ 1,0e-4
+% (cc18_leakage_ext/summary/leakage_saturated_report.txt).
+TabPFN-3.5 je na spremenjenih kopijah nenasičenih množic izgubil značilno več
+od CatBoosta: ob monotoni preslikavi je bila mediana $\Delta$ \num{0.0026}
+(pozitiven $\Delta$ na 29 od 34 množic, $p_\mathrm{Holm} = \num{7.7e-7}$), ob
+preslikavi s šumom \num{0.0025} (23 od 34, $p_\mathrm{Holm} = \num{0.011}$). Na
+množici Medic3 TabPFN-3.5 ni izgubil več od CatBoosta ($\Delta$
+\num{-0.0002} oziroma \num{-0.0004}), kar je značilno manj od mediane na zbirki
+OpenML-CC18. Po vnaprej določenem pravilu je rezultat zato skladen s
+pomnjenjem. TabICL se je ob monotoni preslikavi odzval enako (mediana
 $\Delta$ \num{0.0013}, $p_\mathrm{Holm} = \num{2.8e-6}$, na množici Medic3
 \num{-0.0012}), ob preslikavi s šumom pa je izgubil tudi na množici Medic3
 ($\Delta$ \num{0.0059}), zato tam njegovega padca ne moremo ločiti od splošne
 občutljivosti na preslikavo.
 
+Učinek je dosleden, a majhen. Velikost učinka smo za glavni test izračunali po
+testu, za razširitev pa smo jo določili vnaprej. Pri modelu TabPFN-3.5 je $d_z$
+\num{0.95} ob monotoni preslikavi in \num{0.42} ob preslikavi s šumom, ker je
+$\Delta$ pozitiven na večini množic. Absolutno pa je izgubil malo: njegova
+povprečna prednost pred CatBoostom se zmanjša z \num{0.0222} na \num{0.0185}
+oziroma \num{0.0163}, torej izgubi \SI{16}{\percent} oziroma \SI{26}{\percent}
+prvotne prednosti, na množici Medic3 pa je prednost ves čas okoli \num{0.002}.
+
 \input{rezultati/tab_uhajanje.tex}
 
-Učinek je majhen. Za oceno njegove velikosti smo po testu opravili še dodatno
-analizo, ki je nismo določili vnaprej. Ta pokaže, da TabPFN-3.5 ostane boljši od CatBoosta na 33 od 34 množic ob monotoni preslikavi
-in na 32 ob preslikavi s šumom. Njegova povprečna prednost pred CatBoostom se
-zmanjša z \num{0.0222} na \num{0.0185} oziroma \num{0.0163}, torej obdrži
-\SI{84}{\percent} oziroma \SI{74}{\percent} prvotne prednosti; na množici
-Medic3 je prednost ves čas okoli \num{0.002}. $\Delta$ modela TabPFN-3.5 ob
-monotoni preslikavi je bil večji na množicah, kjer je bila prvotna prednost
+Na 29 nasičenih množicah TabPFN-3.5 na kopijah ni izgubil značilno več od
+CatBoosta (mediana $\Delta$ okoli nič, $p_\mathrm{Holm}$ \num{0.10} in
+\num{0.96}).
+TabICL je ob monotoni preslikavi izgubil značilno več (22 od 29 množic,
+$p_\mathrm{Holm} = \num{0.0011}$), vendar zelo malo (povprečni $\Delta$
+\num{0.0003}, $d_z = \num{0.31}$); po pravilu je tudi ta rezultat skladen s
+pomnjenjem. Na nasičenih množicah je ROC-AUC blizu 1, prednost modela
+TabPFN-3.5 pred CatBoostom pa je na teh 29 množicah povprečno le
+\num{0.0048}, zato je tudi
+morebitni učinek pomnjenja lahko le majhen; neznačilen rezultat zato ne pomeni,
+da pomnjenja ni. Na vseh 64 množicah skupaj ostane monotona
+preslikava pri obeh modelih skladna s pomnjenjem (TabPFN-3.5 $d_z =
+\num{0.60}$, izgubljenih \SI{14}{\percent} prednosti; TabICL $d_z = \num{0.51}$,
+\SI{17}{\percent}), preslikava s šumom pa pri modelu TabPFN-3.5 ni več značilna
+($p_\mathrm{Holm} = \num{0.075}$). Učinek torej izvira iz nenasičenih množic.
+% Povprečni Delta TabICL na nasičenih +0,0003, IQR [+0,0000, +0,0001]
+% (leakage_saturated_tests.csv, mean_delta, q1_delta, q3_delta); prednost
+% TabPFN-3.5 pred CatBoostom na nasičenih 0,0048 (lead_original; 29 množic, foldi 0-4 na
+% izvirni različici; 0,0042 v razdelku Zasnova je čez vseh 35 nasičenih in 15 delitev).
+
+Dodatna analiza glavnega testa, ki je nismo določili vnaprej, pokaže, da
+TabPFN-3.5 ostane boljši od CatBoosta na 33 od 34 nenasičenih množic ob
+monotoni preslikavi in na 32 ob preslikavi s šumom. $\Delta$ modela TabPFN-3.5
+ob monotoni preslikavi je bil večji na množicah, kjer je bila prvotna prednost
 pred CatBoostom večja (Spearmanov koeficient $\rho = \num{0.42}$, $p =
 \num{0.013}$), z velikostjo učne množice pa ni bil povezan ($\rho =
 \num{-0.02}$). Največji je bil na množicah kc1, GesturePhaseSegmentationProcessed
@@ -2275,10 +2385,11 @@ kakršnega koli prilagajanja, značilno prekašala vse štiri drevesne ansamble,
 to po vseh treh metrikah ter tudi na nenasičenih podatkovnih množicah
 (razdelka~\ref{sec:rez-znacilnost} in~\ref{sec:rez-metrike}). Najboljši
 drevesni ansambel je bil boljši od obeh temeljnih modelov le na dveh nasičenih
-množicah. Prednost ni zanemarljiva: na 36 nenasičenih množicah poskusa
-uglaševanja je povprečni ROC-AUC modela TabPFN-3.5 za \num{0.0224} višji od
-CatBoostovega, uglaševanje pa je modelu XGBoost dodalo povprečno \num{0.0141}
-(razdelek~\ref{sec:rez-uglasevanje}).
+množicah. Prednost ni zanemarljiva. Na nenasičenih množicah ima velikost
+učinka $d_z$ od \num{0.98} do \num{1.47} (razdelek~\ref{sec:rez-znacilnost}).
+Na 36 nenasičenih množicah poskusa uglaševanja je povprečni ROC-AUC modela
+TabPFN-3.5 za \num{0.0224} višji od CatBoostovega, uglaševanje pa je modelu
+XGBoost dodalo povprečno le \num{0.0141} (razdelek~\ref{sec:rez-uglasevanje}).
 
 Ugotovitev se ujema s poročili razvijalcev, ki so prednost temeljnih modelov
 pokazali na drugih zbirkah~\cite{grinsztajn2025tabpfn25,grinsztajn2026tabpfn3,qu2025tabicl},
@@ -2384,10 +2495,11 @@ pravi razred dobilo \SI{6.7}{\percent} testnih primerov, ki prispevajo
 Najpomembnejša omejitev je sum na uhajanje podatkov. Zbirka OpenML-CC18 je
 javna, razvijalci temeljnih modelov pa so med razvojem uporabljali realne
 podatkovne množice (razdelek~\ref{sec:rez-uhajanje}). Naš test je pokazal, da
-TabPFN-3.5 na spremenjenih kopijah množic zbirke izgubi značilno več od
-CatBoosta, na podatkovni množici Medic3 pa ne, kar je skladno s pomnjenjem.
-Učinek je majhen, saj TabPFN-3.5 tudi na kopijah obdrži večino prednosti, test
-pa ima dve slabosti. Referenca je ena sama podatkovna množica, ki se od množic
+TabPFN-3.5 na spremenjenih kopijah nenasičenih množic zbirke izgubi značilno
+več od CatBoosta, na podatkovni množici Medic3 pa ne, kar je skladno s
+pomnjenjem. Učinek je dosleden, a majhen, saj TabPFN-3.5 tudi na kopijah obdrži
+večino prednosti, na nasičenih množicah pa ni značilen. Test ima dve
+slabosti. Referenca je ena sama podatkovna množica, ki se od množic
 zbirke močno razlikuje, in test zazna le pomnjenje vrednosti, ne pa posrednega
 vpliva: model, ki so ga razvijalci izbirali in uglaševali na javnih zbirkah, se
 lahko prilagodi njihovim lastnostim, ne da bi si zapomnil vrednosti. Na to
@@ -2437,8 +2549,10 @@ more teči, najboljši pa je CatBoost.
 zaostanka za TabPFN-3.5 in ga izenači s privzetim CatBoostom, za ceno več
 stokrat večjega računanja.
 \item Test uhajanja podatkov je skladen s tem, da si je TabPFN-3.5 del
-vrednosti zbirke OpenML-CC18 zapomnil, vendar je učinek majhen in ne pojasni
-večine njegove prednosti; posrednega vpliva test ne more izključiti.
+vrednosti zbirke OpenML-CC18 zapomnil, vendar je učinek majhen: na
+spremenjenih kopijah nenasičenih množic TabPFN-3.5 izgubi od \SI{16}{\percent}
+do \SI{26}{\percent} prednosti pred CatBoostom, večina prednosti pa ostane.
+Posrednega vpliva test ne more izključiti.
 \end{enumerate}
 
 Za praktično uporabo iz rezultatov sledi, da je na klasifikacijskih nalogah,

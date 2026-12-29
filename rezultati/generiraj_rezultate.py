@@ -54,6 +54,8 @@ def v2(path):
 def n(x, d=4): return f"\\num{{{x:.{d}f}}}"
 def e(p): return f"\\num{{{p:.1e}}}" if p < 1e-3 else f"\\num{{{p:.4f}}}"
 def nd(x): return "0" if x == 0 else (f"\\num{{{x:.1e}}}" if abs(x) < 1e-3 else n(x))
+def ns(x, d=4):  # razlika z izrecnim predznakom
+    return f"\\num[retain-explicit-plus]{{{x:+.{d}f}}}"
 def src(files, what=None):
     what = what or (f"zbirka cc18_v4/combined: naključni gozd in XGBoost iz cc18_v4, commit {C_NEW}, "
                     f"ostali iz cc18_v3, commit {C_BASE}")
@@ -97,30 +99,30 @@ write('tab_skupno.tex', t)
 def wil(f):
     w = pd.read_csv(f); rows = {}
     for _, r in w.iterrows():
-        a, b, d, wa, wb = r.a, r.b, r.mean_diff, r.wins_a, r.wins_b
-        if ORDER.index(a) > ORDER.index(b): a, b, d, wa, wb = b, a, -d, wb, wa
-        rows[(a, b)] = (d, wa, wb, r.p_holm, r.significant)
+        a, b, d, dz, wa, wb = r.a, r.b, r.mean_diff, r.d_z, r.wins_a, r.wins_b
+        if ORDER.index(a) > ORDER.index(b): a, b, d, dz, wa, wb = b, a, -d, -dz, wb, wa
+        rows[(a, b)] = (d, dz, wa, wb, r.p_holm, r.significant)
     return rows
 wa_, wn_ = wil(S + '/wilcoxon_holm.csv'), wil(S + '/wilcoxon_holm_nonsaturated.csv')
 keys = sorted(wa_, key=lambda k: (ORDER.index(k[0]), ORDER.index(k[1])))
 t = src([S + '/wilcoxon_holm.csv', S + '/wilcoxon_holm_nonsaturated.csv'])
 t += r"""\begin{table}[H]
 \centering
-\caption{Parni Wilcoxonovi testi predznačenih rangov s Holmovim popravkom. Razlika je povprečna razlika ROC-AUC (prvi minus drugi algoritem) čez podatkovne množice, na katerih sta uspela oba; zmage so število množic, na katerih je boljši prvi oziroma drugi. Z zvezdico so označene razlike, značilne pri $\alpha = 0{,}05$.}
+\caption{Parni Wilcoxonovi testi predznačenih rangov s Holmovim popravkom. Razlika je povprečna razlika ROC-AUC (prvi minus drugi algoritem) čez podatkovne množice, na katerih sta uspela oba; $d_z$ je velikost učinka, povprečna razlika, deljena s standardnim odklonom razlik (podrazdelek~\ref{sec:statistika}); zmage so število množic, na katerih je boljši prvi oziroma drugi. Z zvezdico so označene razlike, značilne pri $\alpha = 0{,}05$.}
 \label{tab:wilcoxon}
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{lrrlrrl}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrlrrrl}
 \hline
- & \multicolumn{3}{c}{vseh """ + str(N) + r""" množic} & \multicolumn{3}{c}{""" + str(N_NS) + r""" nenasičenih množic} \\
-Par algoritmov & razlika & zmage & $p_\mathrm{Holm}$ & razlika & zmage & $p_\mathrm{Holm}$ \\
+ & \multicolumn{4}{c}{vseh """ + str(N) + r""" množic} & \multicolumn{4}{c}{""" + str(N_NS) + r""" nenasičenih množic} \\
+Par algoritmov & razlika & $d_z$ & zmage & $p_\mathrm{Holm}$ & razlika & $d_z$ & zmage & $p_\mathrm{Holm}$ \\
 \hline
 """
 for k in keys:
     row = f"{IME[k[0]]} -- {IME[k[1]]}"
     for W in (wa_, wn_):
-        d, x, y, p, s = W[k]
-        row += f" & {n(d)} & {int(x)}:{int(y)} & {e(p)}{'$^{*}$' if s else ''}"
+        d, dz, x, y, p, s = W[k]
+        row += f" & {n(d)} & {n(dz, 2)} & {int(x)}:{int(y)} & {e(p)}{'$^{*}$' if s else ''}"
     t += row + " \\\\\n"
 t += "\\hline\n\\end{tabular}\n\\end{table}\n"
 write('tab_wilcoxon.tex', t)
@@ -543,22 +545,22 @@ t = src([TU + '/tuning_overall.csv', TU + '/tuning_wilcoxon_holm.csv'],
         what='scripts/analyze_tuning.py: zagon cc18_xgb_tuned proti cc18_v4/combined, isti foldi')
 t += r"""\begin{table}[H]
 \centering
-\caption{Uglašeni XGBoost in privzeti algoritmi na """ + str(N_T) + r""" podatkovnih množicah poskusa uglaševanja (od tega """ + str(N_T36) + r""" nenasičenih): povprečni ROC-AUC in povprečni rang med sedmimi algoritmi. Zadnja stolpca veljata za vseh """ + str(N_T) + r""" množic: število množic, na katerih je uglašeni XGBoost boljši oziroma slabši od algoritma v vrstici, in p-vrednost parnega Wilcoxonovega testa s Holmovim popravkom čez šest primerjav. Z zvezdico so označene razlike, značilne pri $\alpha = 0{,}05$.}
+\caption{Uglašeni XGBoost in privzeti algoritmi na """ + str(N_T) + r""" podatkovnih množicah poskusa uglaševanja (od tega """ + str(N_T36) + r""" nenasičenih): povprečni ROC-AUC in povprečni rang med sedmimi algoritmi. Zadnji trije stolpci veljajo za vseh """ + str(N_T) + r""" množic: število množic, na katerih je uglašeni XGBoost boljši oziroma slabši od algoritma v vrstici, velikost učinka $d_z$ (pozitivna, kadar je boljši uglašeni XGBoost) in p-vrednost parnega Wilcoxonovega testa s Holmovim popravkom čez šest primerjav. Z zvezdico so označene razlike, značilne pri $\alpha = 0{,}05$.}
 \label{tab:uglasevanje}
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lrrrrrl}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrrl}
 \hline
- & \multicolumn{2}{c}{""" + str(N_T) + r""" množic} & \multicolumn{2}{c}{""" + str(N_T36) + r""" nenasičenih} & \multicolumn{2}{c}{uglašeni XGBoost proti} \\
-Algoritem & ROC-AUC & rang & ROC-AUC & rang & zmage & $p_\mathrm{Holm}$ \\
+ & \multicolumn{2}{c}{""" + str(N_T) + r""" množic} & \multicolumn{2}{c}{""" + str(N_T36) + r""" nenasičenih} & \multicolumn{3}{c}{uglašeni XGBoost proti} \\
+Algoritem & ROC-AUC & rang & ROC-AUC & rang & zmage & $d_z$ & $p_\mathrm{Holm}$ \\
 \hline
 """
 for algo in a68.sort_values('mean_rank').index:
     cells = [n(a68.loc[algo, 'mean']), n(a68.loc[algo, 'mean_rank'], 2), n(a36.loc[algo, 'mean']), n(a36.loc[algo, 'mean_rank'], 2)]
     if algo in w68.index:
-        r = w68.loc[algo]; cells += [f"{int(r.wins_a)}:{int(r.wins_b)}", e(r.p_holm) + ('$^{*}$' if r.significant else '')]
+        r = w68.loc[algo]; cells += [f"{int(r.wins_a)}:{int(r.wins_b)}", ns(r.d_z, 2), e(r.p_holm) + ('$^{*}$' if r.significant else '')]
     else:
-        cells += ['--', '--']
+        cells += ['--', '--', '--']
     t += IME_T[algo] + ' & ' + ' & '.join(cells) + ' \\\\\n'
 t += "\\hline\n\\end{tabular}\n\\end{table}\n"
 write('tab_uglasevanje.tex', t)
@@ -575,32 +577,50 @@ print('uglaseni pred TabPFN-3.5:', (tpd.xgboost_tuned - tpd.tabpfn)[tpd.xgboost_
       'nasicena:', tpd.saturated[tpd.xgboost_tuned > tpd.tabpfn].to_dict())
 print(open(TU + '/tuning_report.txt', encoding='utf-8').read())
 
-# 14. Test uhajanja (zagona cc18_leakage in medic3_160_leakage) ------------------------------
+# 14. Test uhajanja (zagoni cc18_leakage, cc18_leakage_ext in medic3_160_leakage) ------------
 # Vnaprej določena analiza: summary/leakage_tests.csv (scripts/analyze_leakage.py, koda
-# 1186a57, rezultat 0bdf444; zasnova DESIGN.md). Raziskovalni del (post hoc):
-# summary/leakage_exploratory*.csv (scripts/explore_leakage.py, koda 428167b, izhodi 92b1941).
-LK = RUNS + '/cc18_leakage/summary'
+# 1186a57, rezultat 0bdf444; zasnova DESIGN.md) = skupina A, 34 nenasičenih množic.
+# Razširitev po mentorjevem pregledu (zasnova cc18_leakage_ext/DESIGN.md, določena 2026-12-21
+# pred zagonom, koda 5e822e9; analiza 7c9e5f7, izhodi 2f18119): skupina B = 29 nasičenih
+# (summary/leakage_saturated_tests.csv), skupina C = vseh 64 (34 + 29 + CIFAR_10,
+# summary/leakage_all_tests.csv). Velikosti učinka (d_z, delež izgubljene prednosti) so pri A
+# izračunane po testu, pri B in C določene vnaprej; delež pri B po zasnovi ni računan.
+# Raziskovalni del (post hoc): cc18_leakage/summary/leakage_exploratory*.csv
+# (scripts/explore_leakage.py, koda 428167b, izhodi 92b1941).
+LK = RUNS + '/cc18_leakage/summary'; LKE = RUNS + '/cc18_leakage_ext/summary'
 lt = pd.read_csv(LK + '/leakage_tests.csv')
+LGROUPS = [(lt, f"{int(lt.n.iloc[0])} nenasičenih množic (glavni test)"),
+           (pd.read_csv(LKE + '/leakage_saturated_tests.csv'), None),
+           (pd.read_csv(LKE + '/leakage_all_tests.csv'), None)]
+N_LA, N_LB, N_LC = (int(g.n.iloc[0]) for g, _ in LGROUPS)
+assert N_LC == N_LA + N_LB + 1  # + CIFAR_10, edina nenasičena množica razširitve
+LGROUPS[1] = (LGROUPS[1][0], f"{N_LB} nasičenih množic")
+LGROUPS[2] = (LGROUPS[2][0], f"vseh {N_LC} množic")
 ARM = {'monotone': 'monotona', 'monotone_noise': 's šumom'}
 SKLEP = {True: 'da', False: 'ne'}
-t = src([LK + '/leakage_tests.csv'], what='scripts/analyze_leakage.py, vnaprej določena analiza; '
+def pct(x): return '--' if pd.isna(x) else f"\\SI{{{100 * x:.0f}}}{{\\percent}}"
+t = src([LK + '/leakage_tests.csv', LKE + '/leakage_saturated_tests.csv', LKE + '/leakage_all_tests.csv'],
+        what='scripts/analyze_leakage.py, vnaprej določena analiza in njena vnaprej določena razširitev; '
         'referenca medic3_160_leakage')
 t += r"""\begin{table}[H]
 \centering
-\caption{Test uhajanja podatkov na """ + str(int(lt.n.iloc[0])) + r""" nenasičenih podatkovnih množicah zbirke OpenML-CC18. $\Delta$ je padec ROC-AUC temeljnega modela na spremenjeni kopiji, zmanjšan za padec CatBoosta; $p_\mathrm{Holm}$ je p-vrednost enostranskega Wilcoxonovega testa ($\Delta > 0$) s Holmovim popravkom znotraj modela. Zadnja stolpca: $\Delta$ na podatkovni množici Medic3 s 160 razredi in p-vrednost enostranskega popravljenega t-testa, da je manjši od mediane $\Delta$ na zbirki OpenML-CC18. Zadnji stolpec pove, ali je rezultat po vnaprej določenem pravilu skladen s pomnjenjem (značilni sta obe p-vrednosti); pri »ne« ga ne moremo ločiti od splošne občutljivosti modela na preslikavo.}
+\caption{Test uhajanja podatkov na podatkovnih množicah zbirke OpenML-CC18 s številskimi atributi: glavni test na """ + str(N_LA) + r""" nenasičenih množicah in razširitev na """ + str(N_LB) + r""" nasičenih ter na vseh """ + str(N_LC) + r""" skupaj (z množico CIFAR\_10). $\Delta$ je padec ROC-AUC temeljnega modela na spremenjeni kopiji, zmanjšan za padec CatBoosta; $p_\mathrm{Holm}$ je p-vrednost enostranskega Wilcoxonovega testa ($\Delta > 0$) s Holmovim popravkom znotraj modela; $d_z$ je povprečje $\Delta$, deljeno z njegovim standardnim odklonom čez množice; izgubljeno je delež povprečne prednosti modela pred CatBoostom, ki ga model na kopiji izgubi (na nasičenih množicah ga zaradi majhne prednosti ne računamo). Stolpca Medic3: $\Delta$ na podatkovni množici Medic3 s 160 razredi in p-vrednost enostranskega popravljenega t-testa, da je manjši od mediane $\Delta$ v skupini. Zadnji stolpec pove, ali je rezultat po vnaprej določenem pravilu skladen s pomnjenjem (značilni sta obe p-vrednosti); pri »ne« ga ne moremo ločiti od splošne občutljivosti modela na preslikavo ali pa test ni značilen.}
 \label{tab:uhajanje}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{llrrlrlc}
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{llrrlrrrlc}
 \hline
- & & \multicolumn{3}{c}{OpenML-CC18} & \multicolumn{2}{c}{Medic3} & \\
-Model & Preslikava & mediana $\Delta$ & $\Delta > 0$ & $p_\mathrm{Holm}$ & $\Delta$ & $p$ & Skladno \\
+ & & \multicolumn{5}{c}{OpenML-CC18} & \multicolumn{2}{c}{Medic3} & \\
+Model & Preslikava & mediana $\Delta$ & $\Delta > 0$ & $p_\mathrm{Holm}$ & $d_z$ & izgubljeno & $\Delta$ & $p$ & Skladno \\
 \hline
 """
-for _, r in lt.iterrows():
-    consistent = bool(r.significant) and r.reference_p_below_median < 0.05
-    t += (f"{IME[r.model]} & {ARM[r.arm]} & {n(r.median_delta)} & {int(r.n_positive)}/{int(r.n)} & {e(r.p_holm)} & "
-          f"{n(r.reference_delta)} & {e(r.reference_p_below_median)} & {SKLEP[consistent]} \\\\\n")
+for g, (tab, label) in enumerate(LGROUPS):
+    t += f"\\multicolumn{{10}}{{l}}{{\\emph{{{label}}}}} \\\\\n"
+    for _, r in tab.iterrows():
+        consistent = bool(r.significant) and r.reference_p_below_median < 0.05
+        t += (f"{IME[r.model]} & {ARM[r.arm]} & {n(r.median_delta)} & {int(r.n_positive)}/{int(r.n)} & {e(r.p_holm)} & "
+              f"{ns(r.d_z, 2)} & {pct(r.share_lead_lost)} & {n(r.reference_delta)} & {e(r.reference_p_below_median)} & "
+              f"{SKLEP[consistent]} \\\\\n")
 t += "\\hline\n\\end{tabular}\n\\end{table}\n"
 write('tab_uhajanje.tex', t)
 
@@ -611,6 +631,8 @@ for lab, mask in (('nasičene', pv.saturated), ('nenasičene', ~pv.saturated)):
     print(f'prednost TabPFN-3.5 pred CatBoost, {lab} ({int(mask.sum())}): povprečje {lead.mean():.4f}, '
           f'največ {lead.max():.4f} ({lead.idxmax()})')
 print(open(LK + '/leakage_report.txt', encoding='utf-8').read())
+print(open(LKE + '/leakage_saturated_report.txt', encoding='utf-8').read())
+print(open(LKE + '/leakage_all_report.txt', encoding='utf-8').read())
 print(open(LK + '/leakage_exploratory_report.txt', encoding='utf-8').read())
 
 # 15. Odvisnost prednosti temeljnih modelov od lastnosti množic ------------------------------
@@ -652,34 +674,34 @@ N_L = int(lo.n.iloc[0])
 assert N_L == len(lp) and set(lp.dataset) <= set(pv.index) and set(dom.dataset) == set(pv.index)
 LIT = [('catboost', 'CatBoost'), ('lightgbm', 'LightGBM'), ('xgboost', 'XGBoost'),
        ('xgboost_tuned', 'XGBoost (uglašeni)'), ('random_forest', 'Naključni gozd'),
-       ('tabpfn', 'TabPFN-3.5 / TabPFN v2')]
-def ns(x, d=4):  # razlika z izrecnim predznakom
-    return f"\\num[retain-explicit-plus]{{{x:+.{d}f}}}"
+       ('tabpfn', 'TabPFN (3.5 / v2)')]
 LSRC = [S + '/literature_overall.csv', S + '/literature_by_domain.csv']
 LWHAT = ('scripts/compare_literature.py: cc18_v4/combined in cc18_xgb_tuned proti '
          'results/literature/hollmann2025_tabzilla.csv, domene iz results/datasets/cc18_domains.csv')
 t = src(LSRC, what=LWHAT)
 t += r"""\begin{table}[htbp]
 \centering
-\caption{Naši in objavljeni rezultati na """ + str(N_L) + r""" podatkovnih množicah zbirke OpenML-CC18, ki so tudi v dodatnem gradivu članka o modelu TabPFN v2~\cite{hollmann2025tabpfn}: povprečni ROC-AUC, povprečna razlika in mediana razlike (naš $-$ objavljeni) ter Pearsonov koeficient korelacije $r$ med našim in objavljenim ROC-AUC čez množice. Objavljeni ansambli so uglašeni; naši imajo privzete nastavitve, razen uglašenega XGBoosta iz poskusa uglaševanja. Naš TabPFN-3.5 primerjamo z objavljenim TabPFN v2.}
+\caption{Naši in objavljeni rezultati na """ + str(N_L) + r""" podatkovnih množicah zbirke OpenML-CC18, ki so tudi v dodatnem gradivu članka o modelu TabPFN v2~\cite{hollmann2025tabpfn}: povprečni ROC-AUC, povprečna razlika in mediana razlike (naš $-$ objavljeni), velikost učinka $d_z$, p-vrednost dvostranskega Wilcoxonovega testa s Holmovim popravkom čez šest primerjav ter Pearsonov koeficient korelacije $r$ med našim in objavljenim ROC-AUC čez množice. Z zvezdico so označene razlike, značilne pri $\alpha = 0{,}05$. Objavljeni ansambli so uglašeni; naši imajo privzete nastavitve, razen uglašenega XGBoosta iz poskusa uglaševanja. Naš TabPFN-3.5 primerjamo z objavljenim TabPFN v2.}
 \label{tab:literatura}
-\small
-\begin{tabular}{lrrrrr}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lrrrrrlr}
 \hline
-Algoritem & naš & objavljeni & razlika & mediana & $r$ \\
+Algoritem & naš & objavljeni & razlika & mediana & $d_z$ & $p_\mathrm{Holm}$ & $r$ \\
 \hline
 """
 for algo, label in LIT:
     r = lo.loc[algo]
     t += (f"{label} & {n(r.ours_mean)} & {n(r.published_mean)} & {ns(r.diff_mean)} & "
-          f"{ns(r.diff_median)} & {n(r.pearson, 3)} \\\\\n")
+          f"{ns(r.diff_median)} & {ns(r.d_z, 2)} & {e(r.p_holm)}{'$^{*}$' if r.significant else ''} & "
+          f"{n(r.pearson, 3)} \\\\\n")
 t += "\\hline\n\\end{tabular}\n\\end{table}\n"
 write('tab_literatura.tex', t)
 
 t = src(LSRC, what=LWHAT)
 t += r"""\begin{table}[htbp]
 \centering
-\caption{Povprečna razlika ROC-AUC (naš $-$ objavljeni) po podatkovnih domenah na """ + str(N_L) + r""" skupnih množicah; $n$ je število množic v domeni. Razvrstitev množic v domene je v tabeli~\ref{tab:domene}.}
+\caption{Povprečna razlika ROC-AUC (naš $-$ objavljeni) po podatkovnih domenah na """ + str(N_L) + r""" skupnih množicah; $n$ je število množic v domeni. Z zvezdico so označene razlike, značilne po dvostranskem Wilcoxonovem testu s Holmovim popravkom čez šest primerjav v domeni ($\alpha = 0{,}05$); domene z manj kot petimi množicami nismo testirali. Razvrstitev množic v domene je v tabeli~\ref{tab:domene}.}
 \label{tab:literatura-domene}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -693,7 +715,8 @@ for g in DOMENE + ['Skupaj']:
     sub = (lo if g == 'Skupaj' else ld[ld.group == g].set_index('algorithm'))
     if g == 'Skupaj':
         t += "\\hline\n"
-    t += f"{g} & {int(sub.n.iloc[0])} & " + " & ".join(ns(sub.loc[a, 'diff_mean']) for a, _ in LIT) + " \\\\\n"
+    t += f"{g} & {int(sub.n.iloc[0])} & " + " & ".join(
+        ns(sub.loc[a, 'diff_mean']) + ('$^{*}$' if sub.loc[a, 'significant'] else '') for a, _ in LIT) + " \\\\\n"
 t += "\\hline\n\\end{tabular}\n\\end{table}\n"
 write('tab_literatura_domene.tex', t)
 

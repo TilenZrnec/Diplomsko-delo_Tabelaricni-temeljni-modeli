@@ -1,19 +1,30 @@
-% Samodejno iz Diplomsko-delo_Koda/results/runs/cc18_leakage/summary/leakage_tests.csv (scripts/analyze_leakage.py, vnaprej določena analiza; referenca medic3_160_leakage). Ne urejaj na roko.
+% Samodejno iz Diplomsko-delo_Koda/results/runs/cc18_leakage/summary/leakage_tests.csv, results/runs/cc18_leakage_ext/summary/leakage_saturated_tests.csv, results/runs/cc18_leakage_ext/summary/leakage_all_tests.csv (scripts/analyze_leakage.py, vnaprej določena analiza in njena vnaprej določena razširitev; referenca medic3_160_leakage). Ne urejaj na roko.
 \begin{table}[H]
 \centering
-\caption{Test uhajanja podatkov na 34 nenasičenih podatkovnih množicah zbirke OpenML-CC18. $\Delta$ je padec ROC-AUC temeljnega modela na spremenjeni kopiji, zmanjšan za padec CatBoosta; $p_\mathrm{Holm}$ je p-vrednost enostranskega Wilcoxonovega testa ($\Delta > 0$) s Holmovim popravkom znotraj modela. Zadnja stolpca: $\Delta$ na podatkovni množici Medic3 s 160 razredi in p-vrednost enostranskega popravljenega t-testa, da je manjši od mediane $\Delta$ na zbirki OpenML-CC18. Zadnji stolpec pove, ali je rezultat po vnaprej določenem pravilu skladen s pomnjenjem (značilni sta obe p-vrednosti); pri »ne« ga ne moremo ločiti od splošne občutljivosti modela na preslikavo.}
+\caption{Test uhajanja podatkov na podatkovnih množicah zbirke OpenML-CC18 s številskimi atributi: glavni test na 34 nenasičenih množicah in razširitev na 29 nasičenih ter na vseh 64 skupaj (z množico CIFAR\_10). $\Delta$ je padec ROC-AUC temeljnega modela na spremenjeni kopiji, zmanjšan za padec CatBoosta; $p_\mathrm{Holm}$ je p-vrednost enostranskega Wilcoxonovega testa ($\Delta > 0$) s Holmovim popravkom znotraj modela; $d_z$ je povprečje $\Delta$, deljeno z njegovim standardnim odklonom čez množice; izgubljeno je delež povprečne prednosti modela pred CatBoostom, ki ga model na kopiji izgubi (na nasičenih množicah ga zaradi majhne prednosti ne računamo). Stolpca Medic3: $\Delta$ na podatkovni množici Medic3 s 160 razredi in p-vrednost enostranskega popravljenega t-testa, da je manjši od mediane $\Delta$ v skupini. Zadnji stolpec pove, ali je rezultat po vnaprej določenem pravilu skladen s pomnjenjem (značilni sta obe p-vrednosti); pri »ne« ga ne moremo ločiti od splošne občutljivosti modela na preslikavo ali pa test ni značilen.}
 \label{tab:uhajanje}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{llrrlrlc}
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{llrrlrrrlc}
 \hline
- & & \multicolumn{3}{c}{OpenML-CC18} & \multicolumn{2}{c}{Medic3} & \\
-Model & Preslikava & mediana $\Delta$ & $\Delta > 0$ & $p_\mathrm{Holm}$ & $\Delta$ & $p$ & Skladno \\
+ & & \multicolumn{5}{c}{OpenML-CC18} & \multicolumn{2}{c}{Medic3} & \\
+Model & Preslikava & mediana $\Delta$ & $\Delta > 0$ & $p_\mathrm{Holm}$ & $d_z$ & izgubljeno & $\Delta$ & $p$ & Skladno \\
 \hline
-TabPFN-3.5 & monotona & \num{0.0026} & 29/34 & \num{7.7e-07} & \num{-0.0002} & \num{7.7e-06} & da \\
-TabPFN-3.5 & s šumom & \num{0.0025} & 23/34 & \num{0.0108} & \num{-0.0004} & \num{6.3e-04} & da \\
-TabICL & monotona & \num{0.0013} & 27/34 & \num{2.8e-06} & \num{-0.0012} & \num{8.0e-04} & da \\
-TabICL & s šumom & \num{0.0028} & 23/34 & \num{0.0098} & \num{0.0059} & \num{0.9982} & ne \\
+\multicolumn{10}{l}{\emph{34 nenasičenih množic (glavni test)}} \\
+TabPFN-3.5 & monotona & \num{0.0026} & 29/34 & \num{7.7e-07} & \num[retain-explicit-plus]{+0.95} & \SI{16}{\percent} & \num{-0.0002} & \num{7.7e-06} & da \\
+TabPFN-3.5 & s šumom & \num{0.0025} & 23/34 & \num{0.0108} & \num[retain-explicit-plus]{+0.42} & \SI{26}{\percent} & \num{-0.0004} & \num{6.3e-04} & da \\
+TabICL & monotona & \num{0.0013} & 27/34 & \num{2.8e-06} & \num[retain-explicit-plus]{+0.68} & \SI{17}{\percent} & \num{-0.0012} & \num{8.0e-04} & da \\
+TabICL & s šumom & \num{0.0028} & 23/34 & \num{0.0098} & \num[retain-explicit-plus]{+0.36} & \SI{25}{\percent} & \num{0.0059} & \num{0.9982} & ne \\
+\multicolumn{10}{l}{\emph{29 nasičenih množic}} \\
+TabPFN-3.5 & monotona & \num{0.0000} & 16/29 & \num{0.1025} & \num[retain-explicit-plus]{+0.13} & -- & \num{-0.0002} & \num{0.1103} & ne \\
+TabPFN-3.5 & s šumom & \num{-0.0001} & 9/29 & \num{0.9601} & \num[retain-explicit-plus]{-0.09} & -- & \num{-0.0004} & \num{0.2490} & ne \\
+TabICL & monotona & \num{0.0000} & 22/29 & \num{0.0011} & \num[retain-explicit-plus]{+0.31} & -- & \num{-0.0012} & \num{0.0118} & da \\
+TabICL & s šumom & \num{-0.0001} & 11/29 & \num{0.7818} & \num[retain-explicit-plus]{+0.09} & -- & \num{0.0059} & \num{0.9999} & ne \\
+\multicolumn{10}{l}{\emph{vseh 64 množic}} \\
+TabPFN-3.5 & monotona & \num{0.0001} & 46/64 & \num{1.3e-06} & \num[retain-explicit-plus]{+0.60} & \SI{14}{\percent} & \num{-0.0002} & \num{0.0315} & da \\
+TabPFN-3.5 & s šumom & \num{0.0000} & 33/64 & \num{0.0748} & \num[retain-explicit-plus]{+0.28} & \SI{22}{\percent} & \num{-0.0004} & \num{0.1697} & ne \\
+TabICL & monotona & \num{0.0002} & 50/64 & \num{4.0e-07} & \num[retain-explicit-plus]{+0.51} & \SI{17}{\percent} & \num{-0.0012} & \num{0.0064} & da \\
+TabICL & s šumom & \num{0.0000} & 35/64 & \num{0.0230} & \num[retain-explicit-plus]{+0.28} & \SI{24}{\percent} & \num{0.0059} & \num{0.9998} & ne \\
 \hline
 \end{tabular}
 \end{table}
