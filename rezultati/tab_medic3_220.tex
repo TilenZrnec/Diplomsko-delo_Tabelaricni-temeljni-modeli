@@ -5,16 +5,16 @@
 \label{tab:medic3-220}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{lrrrrr}
+\begin{tabular}{lccccc}
 \hline
  & & & & \multicolumn{2}{c}{mediana časa [s]} \\
 Algoritem & ROC-AUC & točnost & logaritemska izguba & učenje & napovedovanje \\
 \hline
-CatBoost & \num{0.9551} $\pm$ \num{0.0010} & \num{0.4824} $\pm$ \num{0.0020} & \num{2.045} $\pm$ \num{0.010} & \num{8142.6} & \num{0.3} \\
-TabICL & \num{0.9499} $\pm$ \num{0.0016} & \num{0.4670} $\pm$ \num{0.0026} & \num{2.144} $\pm$ \num{0.015} & \num{10.3} & \num{79.8} \\
-XGBoost & \num{0.9458} $\pm$ \num{0.0011} & \num{0.4813} $\pm$ \num{0.0020} & \num{2.122} $\pm$ \num{0.010} & \num{465.2} & \num{6.2} \\
-Naključni gozd & \num{0.8394} $\pm$ \num{0.0025} & \num{0.4540} $\pm$ \num{0.0024} & \num{4.769} $\pm$ \num{0.059} & \num{13.6} & \num{0.5} \\
-LightGBM & \num{0.5161} $\pm$ \num{0.0119} & \num{0.0886} $\pm$ \num{0.0365} & \num{32.848} $\pm$ \num{1.316} & \num{158.3} & \num{14.1} \\
+CatBoost & \num{0.9551} $\pm$ \num{0.0010} & \num{0.4824} $\pm$ \num{0.0020} & \hphantom{\num{32.848} $\pm$ \num{1.316}}\llap{\num{2.045} $\pm$ \num{0.010}} & \num{8142.6} & \hphantom{\num{79.8}}\llap{\num{0.3}} \\
+TabICL & \num{0.9499} $\pm$ \num{0.0016} & \num{0.4670} $\pm$ \num{0.0026} & \hphantom{\num{32.848} $\pm$ \num{1.316}}\llap{\num{2.144} $\pm$ \num{0.015}} & \hphantom{\num{8142.6}}\llap{\num{10.3}} & \num{79.8} \\
+XGBoost & \num{0.9458} $\pm$ \num{0.0011} & \num{0.4813} $\pm$ \num{0.0020} & \hphantom{\num{32.848} $\pm$ \num{1.316}}\llap{\num{2.122} $\pm$ \num{0.010}} & \hphantom{\num{8142.6}}\llap{\num{465.2}} & \hphantom{\num{79.8}}\llap{\num{6.2}} \\
+Naključni gozd & \num{0.8394} $\pm$ \num{0.0025} & \num{0.4540} $\pm$ \num{0.0024} & \hphantom{\num{32.848} $\pm$ \num{1.316}}\llap{\num{4.769} $\pm$ \num{0.059}} & \hphantom{\num{8142.6}}\llap{\num{13.6}} & \hphantom{\num{79.8}}\llap{\num{0.5}} \\
+LightGBM & \num{0.5161} $\pm$ \num{0.0119} & \num{0.0886} $\pm$ \num{0.0365} & \num{32.848} $\pm$ \num{1.316} & \hphantom{\num{8142.6}}\llap{\num{158.3}} & \num{14.1} \\
 TabPFN-3.5 & \multicolumn{1}{c}{--} & \multicolumn{1}{c}{--} & \multicolumn{1}{c}{--} & \multicolumn{1}{c}{--} & \multicolumn{1}{c}{--} \\
 \hline
 \end{tabular}

@@ -71,7 +71,45 @@ def src(files, what=None):
     return "% Samodejno iz Diplomsko-delo_Koda/" + ", ".join(files) + f" ({what}). Ne urejaj na roko.\n"
 M_WHAT = ("XGBoost in LightGBM (0,05/200) iz medic3_raw_boost_lr005/medic3_160_boost_lr005, naključni gozd iz "
           "medic3_raw_v2/medic3_160_v2, ostali iz medic3_raw/medic3_160")
+def _raw(c):  # približna širina izpisane celice (za iskanje najširše v stolpcu)
+    c = re.sub(r'\\rlap\{\$\^\{\*\}\$\}|\\textbf|\\bfseries|\\num(\[[^]]*\])?', '', c)
+    c = c.replace('$\\pm$', '++').replace('$<$', '+').replace('\\,', '').replace('$^{*}$', '*')
+    c = re.sub(r'(?<![\d.])(\d{2,})(\d{3})(?!\d)', r'\1 \2', re.sub(r'[{}$]', '', c)).strip()
+    return sum(1.55 if x in '+-' else 0.55 if x in '.,:' else 0.35 if x == ' ' else 1 for x in c)
+def centriraj(t):
+    """Številske stolpce (r, pri p-vrednostih l) postavi na sredino pod glavo (mentor, 2026-12).
+
+    Vrednosti ostanejo poravnane med seboj: krajša celica dobi nevidno širino najširše v
+    stolpcu in stoji ob njenem desnem (p-vrednosti ob levem) robu. Besedilni stolpci in
+    vrstice z \multicolumn ostanejo, kot so."""
+    lines = t.split('\n')
+    k = next(i for i, l in enumerate(lines) if l.startswith(('\\begin{tabular}{', '\\begin{longtable}{')))
+    env, spec = re.match(r'(\\begin\{\w+\})\{(.*)\}$', lines[k]).groups()
+    cols = re.findall(r'>\{[^}]*\}p\{[^}]*\}|[lrc]', spec)
+    assert ''.join(cols) == spec, spec
+    end = next(i for i in range(k, len(lines)) if lines[i].startswith('\\end{' + env[7:-1]))
+    rows = {i: lines[i][:-3].split(' & ') for i in range(k + 1, end)
+            if lines[i].endswith(' \\\\') and lines[i][:-3].count(' & ') == len(cols) - 1 and 'multicolumn' not in lines[i]}
+    data = [i for i in rows if any('\\num' in c or re.fullmatch(r'[\d:/]+', c) for c in rows[i][1:])]
+    head = [i for i in rows if i not in data]
+    for j, c in enumerate(cols):
+        if not (c == 'r' or (c == 'l' and any('p_' in rows[i][j] for i in head))):
+            continue
+        for i in data:
+            if c == 'r': rows[i][j] = rows[i][j].replace('$^{*}$', '\\rlap{$^{*}$}')
+        w = {i: _raw(rows[i][j]) for i in data if rows[i][j] not in ('--', '')}
+        big = max(w, key=w.get)
+        for i in w:
+            if abs(w[i] - w[big]) > 0.01:
+                fill = '\\hphantom{' + rows[big][j].replace('\\rlap{$^{*}$}', '') + '}'
+                rows[i][j] = fill + '\\llap{' + rows[i][j] + '}' if c == 'r' else '\\rlap{' + rows[i][j] + '}' + fill
+        cols[j] = 'c'
+    for i, r in rows.items(): lines[i] = ' & '.join(r) + ' \\\\'
+    lines[k] = env + '{' + ''.join(cols) + '}'
+    rest = '\n'.join(lines[end + 1:])
+    return '\n'.join(lines[:end + 1]) + '\n' + (centriraj(rest) if 'begin{tabular}' in rest else rest)
 def write(name, text):
+    if name != 'tab_domene.tex': text = centriraj(text)  # tab_domene ima le besedilo
     open(os.path.join(OUT, name), 'w').write(text)
 
 
@@ -116,7 +154,7 @@ keys = sorted(wa_, key=lambda k: (ORDER.index(k[0]), ORDER.index(k[1])))
 t = src([S + '/wilcoxon_holm.csv', S + '/wilcoxon_holm_nonsaturated.csv'])
 t += r"""\begin{table}[H]
 \centering
-\caption{Parni Wilcoxonovi testi s Holmovim popravkom. Povpr. in med. sta povprečje in mediana razlik ROC-AUC (prvi minus drugi algoritem) čez množice, $d_z$ je velikost učinka, zmage pa število množic, na katerih je boljši prvi oziroma drugi. Zvezdica označuje $p_\mathrm{Holm} < 0{,}05$.}
+\caption{Parni Wilcoxonovi testi s Holmovim popravkom na zbirki OpenML-CC18.}
 \label{tab:wilcoxon}
 \scriptsize
 \setlength{\tabcolsep}{1.7pt}
@@ -167,13 +205,13 @@ write('tab_casi.tex', t)
 # 4. Po množicah (longtable) -------------------------------------------------------
 pv = pv.reindex(sorted(pv.index, key=str.lower))
 cols = ORDER
-neuspeh = ' -- označuje neuspeh,' if pv[cols].isna().any().any() else ''
+assert not pv[cols].isna().any().any()  # sicer v besedilu dodatka razloži znak --
 t = src([S + '/pivot.csv'])
 head = "Podatkovna množica & " + " & ".join(IME[c].replace('Naključni gozd', 'Nakl.\\ gozd') for c in cols) + " \\\\\n"
 t += r"""{\scriptsize
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{3.3cm}""" + "r" * len(cols) + r"""}
-\caption{Povprečni ROC-AUC po podatkovnih množicah (povprečje čez 15 učenj). Nakl.\ gozd označuje naključni gozd. Najboljša vrednost v vrstici je v krepkem tisku (primerjava na štiri decimalke),""" + neuspeh + r""" zvezdica pa označuje nasičeno podatkovno množico (najboljši ROC-AUC vsaj \num{0.995}).}
+\caption{Povprečni ROC-AUC po podatkovnih množicah (povprečje čez 15 učenj).}
 \label{tab:mnozice} \\[4pt]
 \hline
 """ + head + "\\hline\n\\endfirsthead\n\\hline\n" + head + "\\hline\n\\endhead\n\\hline\n\\endfoot\n"
@@ -271,9 +309,9 @@ def tt_rows(tt):
         rows[(a, b)] = (d, wa, wb, r.p_holm, r.significant)
     return rows
 t = src([p + f"/summary/{m_}corrected_ttest_holm.csv" for p in (M_RAW, M_160) for m_ in ('', 'accuracy/', 'log_loss/')], what=M_WHAT)
-TT_OPOMBA = r'Razlika je povprečna razlika mere (prvi minus drugi algoritem) čez 15 učenj, zmage so število učenj, v katerih je boljši prvi oziroma drugi (pri logaritemski izgubi tisti z nižjo vrednostjo). Zvezdica označuje $p_\mathrm{Holm} < 0{,}05$.'
-for lab, oznaka, napis in (('raw', 'tab:medic3-test', 'Popravljeni t-testi za ponovljeno prečno preverjanje s Holmovim popravkom na podatkovni množici Medic3 z vsemi 220 razredi. ' + TT_OPOMBA),
-                           ('160', 'tab:medic3-test-160', 'Popravljeni t-testi na podatkovni množici Medic3 s 160 razredi. Oznake so enake kot v tabeli~\\ref{tab:medic3-test}.')):
+# Pomen stolpcev je razložen v besedilu dodatka (mentor, 2026-12: komentarji v besedilo, ne v naslov).
+for lab, oznaka, napis in (('raw', 'tab:medic3-test', 'Popravljeni t-testi s Holmovim popravkom na podatkovni množici Medic3 z vsemi 220 razredi.'),
+                           ('160', 'tab:medic3-test-160', 'Popravljeni t-testi s Holmovim popravkom na podatkovni množici Medic3 s 160 razredi.')):
     t += r"""\begin{table}[H]
 \centering
 \caption{""" + napis + r"""}
@@ -390,7 +428,7 @@ t = src([S + f'/{m}/{f}' for m in MET for f in ('overall.csv', 'overall_nonsatur
         + [R + '/metrics.csv'])
 t += r"""\begin{table}[H]
 \centering
-\caption{Točnost in logaritemska izguba na zbirki OpenML-CC18: povprečje čez podatkovne množice in povprečni rang. Pri logaritemski izgubi je boljša nižja vrednost. Vrstni red algoritmov je po rangu ROC-AUC iz tabele~\ref{tab:skupno}.}
+\caption{Točnost in logaritemska izguba na zbirki OpenML-CC18: povprečje čez podatkovne množice in povprečni rang.}
 \label{tab:metrike}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -494,7 +532,7 @@ DESC = [('število primerov', 'n_rows', 0, 1), ('število atributov', 'n_feature
 t = src([DS + '/cc18.csv'], what='scripts/describe_datasets.py, podatki, kot jih naloži benchmark')
 t += r"""\begin{table}[htbp]
 \centering
-\caption{Lastnosti """ + str(N) + r""" podatkovnih množic zbirke OpenML-CC18: najmanjša vrednost, mediana in največja vrednost čez množice. Razmerje razredov je število primerov najmanjšega razreda, deljeno s številom primerov največjega. Lastnosti vseh množic so v dodatku~\ref{dod:lastnosti}.}
+\caption{Lastnosti """ + str(N) + r""" podatkovnih množic zbirke OpenML-CC18: najmanjša vrednost, mediana in največja vrednost čez množice.}
 \label{tab:cc18-opis}
 \small
 \begin{tabular}{lrrr}
@@ -514,7 +552,7 @@ head = "Podatkovna množica & ID & primeri & atributi & kat. & razredi & manjk.\
 t += r"""{\scriptsize
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{4.6cm}rrrrrr}
-\caption{Lastnosti podatkovnih množic zbirke OpenML-CC18: identifikator OpenML, število primerov, atributov, kategoričnih atributov in razredov ter delež manjkajočih vrednosti (celic) v odstotkih.}
+\caption{Lastnosti podatkovnih množic zbirke OpenML-CC18.}
 \label{tab:cc18-lastnosti} \\[4pt]
 \hline
 """ + head + "\\hline\n\\endfirsthead\n\\hline\n" + head + "\\hline\n\\endhead\n\\hline\n\\endfoot\n"
@@ -591,7 +629,7 @@ t = src([TU + '/tuning_overall.csv', TU + '/tuning_per_dataset.csv', TU + '/tuni
         what='scripts/analyze_tuning.py: zagon cc18_xgb_tuned proti cc18_boost_lr005/combined, isti foldi')
 t += r"""\begin{table}[H]
 \centering
-\caption{Uglašeni XGBoost in algoritmi glavnega protokola na """ + str(N_T) + r""" podatkovnih množicah poskusa uglaševanja (""" + str(N_T36) + r""" nenasičenih): povprečje in mediana ROC-AUC ter povprečni rang med sedmimi algoritmi. Zadnji štirje stolpci primerjajo uglašeni XGBoost z algoritmom v vrstici na vseh """ + str(N_T) + r""" množicah: mediana razlike, zmage in porazi, velikost učinka in p-vrednost Wilcoxonovega testa s Holmovim popravkom.}
+\caption{Uglašeni XGBoost in algoritmi glavnega protokola na """ + str(N_T) + r""" podatkovnih množicah poskusa uglaševanja.}
 \label{tab:uglasevanje}
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
@@ -747,7 +785,7 @@ ref = pd.read_csv(LK + '/leakage_reference.csv')
 t = src([LK + '/leakage_tests.csv', LKE + '/leakage_saturated_tests.csv', LKE + '/leakage_all_tests.csv'], what=LWHAT_)
 t += r"""\begin{table}[H]
 \centering
-\caption{Test uhajanja: statistika razlike $\Delta$ čez podatkovne množice. Stolpec $p_\mathrm{Medic3}$ je p-vrednost testa, da je $\Delta$ na podatkovni množici Medic3 manjši od mediane $\Delta$ v skupini.}
+\caption{Test uhajanja: statistika razlike $\Delta$ čez podatkovne množice.}
 \label{tab:uhajanje}
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
@@ -773,6 +811,11 @@ t += "\\hline\n\\end{tabular}\n\\end{table}\n"
 write('tab_uhajanje.tex', t.replace('\\num{-0.0000}', '\\num{0.0000}'))
 
 print('== Test uhajanja ==')
+for lab_, q_ in (('34 nenasičenih', LPD[0][0]), ('vseh 64', LPD[2][0])):
+    z_ = q_[(q_.model == 'tabpfn') & (q_.arm == 'monotone')]; z_ = z_.control_auc_original - z_.control_auc_arm
+    print('kontrola CatBoost, monotona,', lab_, 'izguba na', int((z_ > 1e-9).sum()), 'pridobitev na', int((z_ < -1e-9).sum()),
+          'enako', int((z_.abs() <= 1e-9).sum()), 'največja izguba', round(z_.max(), 4), 'največja pridobitev', round(-z_.min(), 4),
+          'mediana', f'{z_.median():.1e}', 'IQR', f'{z_.quantile(.75) - z_.quantile(.25):.1e}')
 for k_, v_ in LEAD.items(): print('prednost', k_, [round(x, 4) for x in v_], 'izgubljeno', [round(1 - x / v_[0], 3) for x in v_[1:]])
 # Zakaj test le na nenasičenih: prednost TabPFN-3.5 pred CatBoostom po nasičenosti (pivot.csv).
 for lab, mask in (('nasičene', pv.saturated), ('nenasičene', ~pv.saturated)):
@@ -830,7 +873,7 @@ LWHAT = ('scripts/compare_literature.py: cc18_boost_lr005/combined in cc18_xgb_t
 t = src(LSRC, what=LWHAT)
 t += r"""\begin{table}[htbp]
 \centering
-\caption{Naši in objavljeni rezultati na """ + str(N_L) + r""" skupnih podatkovnih množicah zbirke OpenML-CC18: povprečni ROC-AUC, povprečna razlika in mediana razlike (naš $-$ objavljeni), velikost učinka, p-vrednost Wilcoxonovega testa s Holmovim popravkom in Pearsonov koeficient korelacije $r$. Objavljeni ansambli~\cite{hollmann2025tabpfn} so uglašeni.}
+\caption{Naši in objavljeni rezultati na """ + str(N_L) + r""" skupnih podatkovnih množicah zbirke OpenML-CC18; objavljeni ansambli~\cite{hollmann2025tabpfn} so uglašeni.}
 \label{tab:literatura}
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
@@ -850,10 +893,10 @@ write('tab_literatura.tex', t)
 t = src(LSRC, what=LWHAT)
 t += r"""\begin{table}[H]
 \centering
-\caption{Povprečna razlika ROC-AUC (naš $-$ objavljeni) po podatkovnih domenah na """ + str(N_L) + r""" skupnih množicah; $n$ je število množic v domeni. Z zvezdico so označene razlike, značilne po dvostranskem Wilcoxonovem testu s Holmovim popravkom čez šest primerjav v domeni ($\alpha = 0{,}05$); domene z manj kot petimi množicami nismo testirali. Razvrstitev množic v domene je v tabeli~\ref{tab:domene}.}
+\caption{Povprečna razlika ROC-AUC (naš $-$ objavljeni) po podatkovnih domenah na """ + str(N_L) + r""" skupnih množicah; $n$ je število množic v domeni.}
 \label{tab:literatura-domene}
 \footnotesize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{>{\raggedright\arraybackslash}p{2.5cm}rrrrrrr}
 \hline
  & & & & \multicolumn{2}{c}{XGBoost} & Naključni & \\
@@ -874,7 +917,7 @@ t = src([DS + '/cc18_domains.csv', S + '/literature_per_dataset.csv'],
         what='ročna razvrstitev po izvoru podatkov iz opisa množice na OpenML; scripts/compare_literature.py')
 t += r"""\begin{table}[htbp]
 \centering
-\caption{Razvrstitev """ + str(N) + r""" podatkovnih množic zbirke OpenML-CC18 v podatkovne domene po izvoru podatkov, kot ga navaja opis množice na platformi OpenML. Srednji stolpec našteje """ + str(N_L) + r""" množic, ki so v primerjavi z objavljenimi rezultati (razdelek~\ref{sec:cc18-literatura}), desni preostale; števili v oklepaju sta velikosti obeh skupin.}
+\caption{Razvrstitev """ + str(N) + r""" podatkovnih množic zbirke OpenML-CC18 v podatkovne domene.}
 \label{tab:domene}
 \scriptsize
 \begin{tabular}{>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{3.9cm}}

@@ -1,21 +1,21 @@
 % Samodejno iz Diplomsko-delo_Koda/results/runs/cc18_xgb_tuned/summary/tuning_overall.csv, results/runs/cc18_xgb_tuned/summary/tuning_per_dataset.csv, results/runs/cc18_xgb_tuned/summary/tuning_wilcoxon_holm.csv (scripts/analyze_tuning.py: zagon cc18_xgb_tuned proti cc18_boost_lr005/combined, isti foldi). Ne urejaj na roko.
 \begin{table}[H]
 \centering
-\caption{Uglašeni XGBoost in algoritmi glavnega protokola na 68 podatkovnih množicah poskusa uglaševanja (36 nenasičenih): povprečje in mediana ROC-AUC ter povprečni rang med sedmimi algoritmi. Zadnji štirje stolpci primerjajo uglašeni XGBoost z algoritmom v vrstici na vseh 68 množicah: mediana razlike, zmage in porazi, velikost učinka in p-vrednost Wilcoxonovega testa s Holmovim popravkom.}
+\caption{Uglašeni XGBoost in algoritmi glavnega protokola na 68 podatkovnih množicah poskusa uglaševanja.}
 \label{tab:uglasevanje}
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{lrrrrrrrrrl}
+\begin{tabular}{lcccccccccc}
 \hline
  & \multicolumn{3}{c}{68 množic} & \multicolumn{3}{c}{36 nenasičenih} & \multicolumn{4}{c}{uglašeni XGBoost proti} \\
 Algoritem & povpr. & med. & rang & povpr. & med. & rang & med. & zmage & $d_z$ & $p_\mathrm{Holm}$ \\
 \hline
-TabPFN-3.5 & \num{0.9395} & \num{0.9922} & \num{1.44} & \num{0.8869} & \num{0.9394} & \num{1.25} & \num[retain-explicit-plus]{-0.0075} & 2:66 & \num[retain-explicit-plus]{-0.81} & $<$\,\num{0.001}$^{*}$ \\
-TabICL & \num{0.9370} & \num{0.9854} & \num{1.96} & \num{0.8830} & \num{0.9345} & \num{2.08} & \num[retain-explicit-plus]{-0.0042} & 6:62 & \num[retain-explicit-plus]{-0.70} & $<$\,\num{0.001}$^{*}$ \\
-CatBoost & \num{0.9255} & \num{0.9703} & \num{3.71} & \num{0.8645} & \num{0.9171} & \num{3.78} & \num[retain-explicit-plus]{-0.0001} & 30:38 & \num[retain-explicit-plus]{+0.07} & \num{0.517} \\
+TabPFN-3.5 & \num{0.9395} & \num{0.9922} & \num{1.44} & \num{0.8869} & \num{0.9394} & \num{1.25} & \num[retain-explicit-plus]{-0.0075} & \hphantom{30:38}\llap{2:66} & \num[retain-explicit-plus]{-0.81} & $<$\,\num{0.001}$^{*}$ \\
+TabICL & \num{0.9370} & \num{0.9854} & \num{1.96} & \num{0.8830} & \num{0.9345} & \num{2.08} & \num[retain-explicit-plus]{-0.0042} & \hphantom{30:38}\llap{6:62} & \num[retain-explicit-plus]{-0.70} & $<$\,\num{0.001}$^{*}$ \\
+CatBoost & \num{0.9255} & \num{0.9703} & \num{3.71} & \num{0.8645} & \num{0.9171} & \num{3.78} & \num[retain-explicit-plus]{-0.0001} & 30:38 & \num[retain-explicit-plus]{+0.07} & \rlap{\num{0.517}}\hphantom{$<$\,\num{0.001}$^{*}$} \\
 XGBoost (uglašeni) & \num{0.9260} & \num{0.9760} & \num{3.84} & \num{0.8644} & \num{0.9118} & \num{3.94} & -- & -- & -- & -- \\
 LightGBM & \num{0.9197} & \num{0.9665} & \num{5.29} & \num{0.8549} & \num{0.9037} & \num{5.50} & \num[retain-explicit-plus]{+0.0009} & 56:12 & \num[retain-explicit-plus]{+0.55} & $<$\,\num{0.001}$^{*}$ \\
-XGBoost & \num{0.9198} & \num{0.9678} & \num{5.78} & \num{0.8555} & \num{0.8999} & \num{5.61} & \num[retain-explicit-plus]{+0.0015} & 64:4 & \num[retain-explicit-plus]{+0.58} & $<$\,\num{0.001}$^{*}$ \\
+XGBoost & \num{0.9198} & \num{0.9678} & \num{5.78} & \num{0.8555} & \num{0.8999} & \num{5.61} & \num[retain-explicit-plus]{+0.0015} & \hphantom{30:38}\llap{64:4} & \num[retain-explicit-plus]{+0.58} & $<$\,\num{0.001}$^{*}$ \\
 Naključni gozd & \num{0.9160} & \num{0.9648} & \num{5.99} & \num{0.8511} & \num{0.8946} & \num{5.83} & \num[retain-explicit-plus]{+0.0020} & 57:11 & \num[retain-explicit-plus]{+0.41} & $<$\,\num{0.001}$^{*}$ \\
 \hline
 \end{tabular}

@@ -1,54 +1,54 @@
 % Samodejno iz Diplomsko-delo_Koda/results/runs/medic3_raw_boost_lr005/combined/summary/corrected_ttest_holm.csv, results/runs/medic3_raw_boost_lr005/combined/summary/accuracy/corrected_ttest_holm.csv, results/runs/medic3_raw_boost_lr005/combined/summary/log_loss/corrected_ttest_holm.csv, results/runs/medic3_160_boost_lr005/combined/summary/corrected_ttest_holm.csv, results/runs/medic3_160_boost_lr005/combined/summary/accuracy/corrected_ttest_holm.csv, results/runs/medic3_160_boost_lr005/combined/summary/log_loss/corrected_ttest_holm.csv (XGBoost in LightGBM (0,05/200) iz medic3_raw_boost_lr005/medic3_160_boost_lr005, naključni gozd iz medic3_raw_v2/medic3_160_v2, ostali iz medic3_raw/medic3_160). Ne urejaj na roko.
 \begin{table}[H]
 \centering
-\caption{Popravljeni t-testi za ponovljeno prečno preverjanje s Holmovim popravkom na podatkovni množici Medic3 z vsemi 220 razredi. Razlika je povprečna razlika mere (prvi minus drugi algoritem) čez 15 učenj, zmage so število učenj, v katerih je boljši prvi oziroma drugi (pri logaritemski izgubi tisti z nižjo vrednostjo). Zvezdica označuje $p_\mathrm{Holm} < 0{,}05$.}
+\caption{Popravljeni t-testi s Holmovim popravkom na podatkovni množici Medic3 z vsemi 220 razredi.}
 \label{tab:medic3-test}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
-\begin{tabular}{lrrlrrlrrl}
+\begin{tabular}{lccccccccc}
 \hline
  & \multicolumn{3}{c}{ROC-AUC} & \multicolumn{3}{c}{točnost} & \multicolumn{3}{c}{logaritemska izguba} \\
 Par algoritmov & razlika & zmage & $p_\mathrm{Holm}$ & razlika & zmage & $p_\mathrm{Holm}$ & razlika & zmage & $p_\mathrm{Holm}$ \\
 \hline
-CatBoost -- TabICL & \num{0.0052} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{0.0154} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-0.0986} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
-CatBoost -- XGBoost & \num{0.0094} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{0.0011} & 11:4 & \num{0.246} & \num{-0.0772} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
-CatBoost -- Nakl.\ gozd & \num{0.1157} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{0.0284} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-2.7242} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
-CatBoost -- LightGBM & \num{0.4390} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{0.3938} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-30.8033} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
-TabICL -- XGBoost & \num{0.0042} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-0.0143} & 0:15 & $<$\,\num{0.001}$^{*}$ & \num{0.0214} & 0:15 & \num{0.0041}$^{*}$ \\
-TabICL -- Nakl.\ gozd & \num{0.1105} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{0.0131} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-2.6256} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
-TabICL -- LightGBM & \num{0.4338} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{0.3784} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-30.7046} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
-XGBoost -- Nakl.\ gozd & \num{0.1063} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{0.0274} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-2.6470} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
-XGBoost -- LightGBM & \num{0.4296} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{0.3927} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-30.7260} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
-Nakl.\ gozd -- LightGBM & \num{0.3233} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{0.3654} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-28.0790} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+CatBoost -- TabICL & \num{0.0052} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-0.0143}}\llap{\num{0.0154}} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-30.8033}}\llap{\num{-0.0986}} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+CatBoost -- XGBoost & \num{0.0094} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-0.0143}}\llap{\num{0.0011}} & 11:4 & \rlap{\num{0.246}}\hphantom{$<$\,\num{0.001}$^{*}$} & \hphantom{\num{-30.8033}}\llap{\num{-0.0772}} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+CatBoost -- Nakl.\ gozd & \num{0.1157} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-0.0143}}\llap{\num{0.0284}} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-30.8033}}\llap{\num{-2.7242}} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+CatBoost -- LightGBM & \num{0.4390} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-0.0143}}\llap{\num{0.3938}} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-30.8033} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+TabICL -- XGBoost & \num{0.0042} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-0.0143} & 0:15 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-30.8033}}\llap{\num{0.0214}} & 0:15 & \rlap{\num{0.0041}$^{*}$}\hphantom{$<$\,\num{0.001}$^{*}$} \\
+TabICL -- Nakl.\ gozd & \num{0.1105} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-0.0143}}\llap{\num{0.0131}} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-30.8033}}\llap{\num{-2.6256}} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+TabICL -- LightGBM & \num{0.4338} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-0.0143}}\llap{\num{0.3784}} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-30.7046} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+XGBoost -- Nakl.\ gozd & \num{0.1063} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-0.0143}}\llap{\num{0.0274}} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-30.8033}}\llap{\num{-2.6470}} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+XGBoost -- LightGBM & \num{0.4296} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-0.0143}}\llap{\num{0.3927}} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-30.7260} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+Nakl.\ gozd -- LightGBM & \num{0.3233} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-0.0143}}\llap{\num{0.3654}} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-28.0790} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
 \hline
 \end{tabular}
 \end{table}
 \begin{table}[H]
 \centering
-\caption{Popravljeni t-testi na podatkovni množici Medic3 s 160 razredi. Oznake so enake kot v tabeli~\ref{tab:medic3-test}.}
+\caption{Popravljeni t-testi s Holmovim popravkom na podatkovni množici Medic3 s 160 razredi.}
 \label{tab:medic3-test-160}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
-\begin{tabular}{lrrlrrlrrl}
+\begin{tabular}{lccccccccc}
 \hline
  & \multicolumn{3}{c}{ROC-AUC} & \multicolumn{3}{c}{točnost} & \multicolumn{3}{c}{logaritemska izguba} \\
 Par algoritmov & razlika & zmage & $p_\mathrm{Holm}$ & razlika & zmage & $p_\mathrm{Holm}$ & razlika & zmage & $p_\mathrm{Holm}$ \\
 \hline
-TabPFN-3.5 -- CatBoost & \num{0.0015} & 15:0 & \num{0.0100}$^{*}$ & \num{-0.0030} & 2:13 & \num{0.250} & \num{0.0145} & 0:15 & \num{0.0085}$^{*}$ \\
-TabPFN-3.5 -- TabICL & \num{0.0071} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{0.0156} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-0.0935} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
-TabPFN-3.5 -- XGBoost & \num{0.0078} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-0.0011} & 4:11 & \num{0.544} & \num{-0.0502} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
-TabPFN-3.5 -- Nakl.\ gozd & \num{0.0888} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{0.0266} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-2.2746} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
-TabPFN-3.5 -- LightGBM & \num{0.4501} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{0.4215} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-31.4234} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
-CatBoost -- TabICL & \num{0.0056} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{0.0185} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-0.1080} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
-CatBoost -- XGBoost & \num{0.0063} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{0.0019} & 13:2 & \num{0.250} & \num{-0.0647} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
-CatBoost -- Nakl.\ gozd & \num{0.0873} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{0.0296} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-2.2892} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
-CatBoost -- LightGBM & \num{0.4486} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{0.4245} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-31.4379} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
-TabICL -- XGBoost & \num{0.0007} & 11:4 & \num{0.181} & \num{-0.0166} & 0:15 & $<$\,\num{0.001}$^{*}$ & \num{0.0433} & 0:15 & $<$\,\num{0.001}$^{*}$ \\
-TabICL -- Nakl.\ gozd & \num{0.0817} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{0.0111} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-2.1811} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
-TabICL -- LightGBM & \num{0.4430} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{0.4059} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-31.3299} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
-XGBoost -- Nakl.\ gozd & \num{0.0810} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{0.0277} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-2.2244} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
-XGBoost -- LightGBM & \num{0.4423} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{0.4225} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-31.3732} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
-Nakl.\ gozd -- LightGBM & \num{0.3613} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{0.3949} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-29.1487} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+TabPFN-3.5 -- CatBoost & \num{0.0015} & 15:0 & \rlap{\num{0.0100}$^{*}$}\hphantom{$<$\,\num{0.001}$^{*}$} & \num{-0.0030} & 2:13 & \rlap{\num{0.250}}\hphantom{$<$\,\num{0.001}$^{*}$} & \hphantom{\num{-31.4234}}\llap{\num{0.0145}} & 0:15 & \rlap{\num{0.0085}$^{*}$}\hphantom{$<$\,\num{0.001}$^{*}$} \\
+TabPFN-3.5 -- TabICL & \num{0.0071} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-0.0030}}\llap{\num{0.0156}} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-31.4234}}\llap{\num{-0.0935}} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+TabPFN-3.5 -- XGBoost & \num{0.0078} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-0.0011} & 4:11 & \rlap{\num{0.544}}\hphantom{$<$\,\num{0.001}$^{*}$} & \hphantom{\num{-31.4234}}\llap{\num{-0.0502}} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+TabPFN-3.5 -- Nakl.\ gozd & \num{0.0888} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-0.0030}}\llap{\num{0.0266}} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-31.4234}}\llap{\num{-2.2746}} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+TabPFN-3.5 -- LightGBM & \num{0.4501} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-0.0030}}\llap{\num{0.4215}} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-31.4234} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+CatBoost -- TabICL & \num{0.0056} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-0.0030}}\llap{\num{0.0185}} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-31.4234}}\llap{\num{-0.1080}} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+CatBoost -- XGBoost & \num{0.0063} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-0.0030}}\llap{\num{0.0019}} & 13:2 & \rlap{\num{0.250}}\hphantom{$<$\,\num{0.001}$^{*}$} & \hphantom{\num{-31.4234}}\llap{\num{-0.0647}} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+CatBoost -- Nakl.\ gozd & \num{0.0873} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-0.0030}}\llap{\num{0.0296}} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-31.4234}}\llap{\num{-2.2892}} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+CatBoost -- LightGBM & \num{0.4486} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-0.0030}}\llap{\num{0.4245}} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-31.4379} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+TabICL -- XGBoost & \num{0.0007} & 11:4 & \rlap{\num{0.181}}\hphantom{$<$\,\num{0.001}$^{*}$} & \num{-0.0166} & 0:15 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-31.4234}}\llap{\num{0.0433}} & 0:15 & $<$\,\num{0.001}$^{*}$ \\
+TabICL -- Nakl.\ gozd & \num{0.0817} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-0.0030}}\llap{\num{0.0111}} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-31.4234}}\llap{\num{-2.1811}} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+TabICL -- LightGBM & \num{0.4430} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-0.0030}}\llap{\num{0.4059}} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-31.3299} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+XGBoost -- Nakl.\ gozd & \num{0.0810} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-0.0030}}\llap{\num{0.0277}} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-31.4234}}\llap{\num{-2.2244}} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+XGBoost -- LightGBM & \num{0.4423} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-0.0030}}\llap{\num{0.4225}} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-31.3732} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
+Nakl.\ gozd -- LightGBM & \num{0.3613} & 15:0 & $<$\,\num{0.001}$^{*}$ & \hphantom{\num{-0.0030}}\llap{\num{0.3949}} & 15:0 & $<$\,\num{0.001}$^{*}$ & \num{-29.1487} & 15:0 & $<$\,\num{0.001}$^{*}$ \\
 \hline
 \end{tabular}
 \end{table}

@@ -32,6 +32,19 @@
 ]{biblatex}
 
 \addbibresource{literatura.bib}        % pot do literature
+
+% Slog numeric založnika pri člankih v revijah ne izpiše, čeprav je v literatura.bib;
+% izpišemo ga za letom, enako kot pri prispevkih na konferencah. Naslovi so brez narekovajev.
+\renewbibmacro*{journal+issuetitle}{%
+  \usebibmacro{journal}%
+  \setunit*{\addspace}%
+  \usebibmacro{volume+number+eid}%
+  \setunit{\addspace}%
+  \usebibmacro{issue+date}%
+  \newunit
+  \printlist{publisher}%
+  \newunit}
+\DeclareFieldFormat[article,inproceedings]{title}{#1\isdot}
 \graphicspath{ {./podporno/}{./slike/} } % poti do slik
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
