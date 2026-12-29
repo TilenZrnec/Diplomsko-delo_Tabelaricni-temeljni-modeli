@@ -114,13 +114,13 @@ učili na ciljni podatkovni množici. Njihovi razvijalci poročajo, da prekašaj
 ansamble odločitvenih dreves, vendar na zbirkah, ki so jih izbrali sami. V nalogi
 smo modela TabPFN-3.5 in TabICL primerjali z naključnim gozdom, XGBoost, LightGBM
 in CatBoost na 72 podatkovnih množicah zbirke OpenML-CC18 in na zasebni bolnišnični
-podatkovni množici Medic3, vse s privzetimi oziroma priporočenimi nastavitvami.
+podatkovni množici Medic3, vse brez uglaševanja na posamezni množici.
 Na zbirki OpenML-CC18 sta oba temeljna modela po ROC-AUC, točnosti in
 logaritemski izgubi značilno boljša od vseh ansamblov, najboljši je TabPFN-3.5.
 Uglaševanje modela XGBoost z iskanjem po mreži zapre 32~\% njegovega zaostanka.
 Test uhajanja podatkov s spremenjenimi kopijami množic je skladen s tem, da si je
 TabPFN-3.5 del zbirke zapomnil, ni pa dokaz: model na kopijah obdrži večino
-prednosti. Na podatkovni množici Medic3 prednosti ni: s 160 razredi sta TabPFN-3.5
+prednosti. Na podatkovni množici Medic3 izrazite prednosti ni: s 160 razredi sta TabPFN-3.5
 in CatBoost skoraj izenačena, vseh 220 razredov pa TabPFN-3.5 ne podpira in
 najboljši je CatBoost.}
 
@@ -130,13 +130,13 @@ data and solve a new task by in-context learning, without training on the target
 dataset. Their developers report that they outperform decision tree ensembles, but
 on benchmarks of their own choosing. We compared TabPFN-3.5 and TabICL with random
 forest, XGBoost, LightGBM and CatBoost on the 72 datasets of the OpenML-CC18 suite
-and on Medic3, a private hospital dataset, using default or recommended settings.
+and on Medic3, a private hospital dataset, all without per-dataset tuning.
 On OpenML-CC18, both foundation models are significantly better than all ensembles
 in ROC-AUC, accuracy and log loss, with TabPFN-3.5 ranking first. Tuning XGBoost by
 grid search closes 32\% of its gap. A data leakage test with perturbed copies of
 the datasets is consistent with TabPFN-3.5 having memorised part of the suite, but
 it is not proof: the model retains most of its lead on the copies. On Medic3 there
-is no such advantage: with 160 classes, TabPFN-3.5 and CatBoost are nearly tied, and
+is no clear advantage: with 160 classes, TabPFN-3.5 and CatBoost are nearly tied, and
 with all 220 classes, which TabPFN-3.5 does not support, CatBoost is the best.}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -182,7 +182,7 @@ posodobitve uteži~\cite{hollmann2025tabpfn,qu2025tabicl}. Razvijalci modela
 TabPFN-3 poročajo, da en sam prehod modela na zbirki TabArena prekaša vse druge
 modele, tudi tiste z uglaševanjem hiperparametrov~\cite{grinsztajn2026tabpfn3}. Če to velja splošno, model, ki se ciljne
 podatkovne množice sploh ne uči, prekaša algoritme, ki so na tabelaričnih
-podatkih desetletja veljali za najboljše.
+podatkih dolgo veljali za najboljše.
 
 Take trditve pa večinoma izvirajo iz poročil razvijalcev, ki so sami izbrali
 zbirke podatkovnih množic in protokol vrednotenja. Pri temeljnih modelih se
@@ -191,16 +191,16 @@ vrednotenje (angl. \emph{benchmarking suites}) so javne, zato jih je model
 lahko videl že med razvojem. Takemu uhajanju podatkov (angl. \emph{data
 leakage}) iz ocenjevalnih podatkov v model se pri klasičnih algoritmih, ki se
 učijo le na učnem delu ciljne množice, preprosto izognemo, za tabelarične
-temeljne modele pa postopka, ki bi ga zaznal, še ni~\cite{erickson2025tabarena}.
+temeljne modele pa uveljavljenega postopka, ki bi ga zaznal, še
+ni~\cite{erickson2025tabarena,capano2026probing}.
 
 Cilj naloge je neodvisno in ponovljivo primerjati tabelarična temeljna modela
 TabPFN-3.5 in TabICL (v različici TabICLv2) s klasičnimi algoritmi strojnega
 učenja. Klasične algoritme predstavljajo naključni gozd, XGBoost, LightGBM in
 CatBoost, štirje ansambli odločitvenih dreves, ki so v dosedanjih primerjavah
 na tabelaričnih podatkih med najuspešnejšimi; izbor utemeljimo v
-razdelku~\ref{sec:algoritmi}. Vse algoritme ovrednotimo po enotnem protokolu, z
-nastavitvami, ki jih knjižnice privzeto uporabijo oziroma priporočajo, in z
-najmanjšo potrebno predobdelavo. Omejimo se na klasifikacijo; regresije, ki jo
+razdelku~\ref{sec:algoritmi}. Vse algoritme ovrednotimo po enotnem protokolu, brez
+uglaševanja na posamezni množici in z najmanjšo potrebno predobdelavo. Omejimo se na klasifikacijo; regresije, ki jo
 oba temeljna modela prav tako podpirata, ne obravnavamo. Zastavimo si štiri
 raziskovalna vprašanja.
 % Regresija: jager2026tabpfn35 (en model za klasifikacijo in regresijo),
@@ -526,7 +526,14 @@ razvojem (razdelek~\ref{sec:rez-uhajanje}). Avtorji zbirke TabArena
 ugotavljajo, da za tabelarične temeljne modele še ni postopka, s katerim bi
 zaznali, da je model ocenjevalne podatke videl že med razvojem in so njegovi
 rezultati zato predobri~\cite{erickson2025tabarena}; temu pojavu v nalogi
-pravimo uhajanje podatkov.
+pravimo uhajanje podatkov. Leta 2026 je bil objavljen postopek, ki napovedovanje iz
+konteksta loči od pomnjenja, vendar je zasnovan za nadzorovano doučevanje: doučeni
+model primerja z izhodiščnim, pri čemer je znano, katere primere je model
+videl~\cite{capano2026probing}. Za objavljene uteži modelov TabPFN-3.5 in TabICL to ni
+znano, zato ga ne moremo uporabiti.
+% capano2026probing razd. 4.1 (»Establishing a Memorization Ground Truth«: nadzorovano
+% doučevanje, disjunktni množici videnih in nevidenih primerov), razd. 4.2 (razlika
+% proti izhodiščnemu modelu M_ref); en model (ConTextTab), 10 nalog. Prebrano 2026-12-29.
 % erickson2025tabarena, dodatek E.6, str. 55-56: »For tabular foundation models,
 % we currently have no way of detecting contamination« (preverjeno 2026-10-21,
 % results/runs/cc18_leakage/DESIGN.md v repozitoriju s kodo).
@@ -657,7 +664,8 @@ ocenile povprečje na množici.
 % meta-train (preverjeno v PDF 2026-12-29).
 
 Vseh šest algoritmov uporabljamo brez uglaševanja na posamezni podatkovni
-množici, z nastavitvami, ki so privzete oziroma priporočene. Tak protokol
+množici: s privzetimi nastavitvami, pri modelih XGBoost in LightGBM pa z nižjo
+stopnjo učenja in več drevesi. Tak protokol
 ustreza uporabi, za katero sta temeljna modela zasnovana, primerjavo pa ohrani
 preprosto in ponovljivo. Naključni gozd, CatBoost in oba temeljna modela
 uporabimo s privzetimi nastavitvami knjižnic.
@@ -675,9 +683,13 @@ drevesi~\cite{holzmuller2024better}. Ti viri utemeljujejo smer spremembe,
 natančnih vrednosti \num{0.05} in 200 pa ne predpisujejo. Določili smo ju
 pred izvedbo teh učenj in ju nespremenjeni uporabili na vseh podatkovnih
 množicah, enako še različico s 500 drevesi. Kot glavno poročamo tisto z 200, ker
-je bližje privzetim nastavitvam. Med njima nismo izbirali z ločenim
-preverjanjem, zato rezultate vseh treh nastavitev, privzetih in obeh
-spremenjenih, navajamo v razdelku~\ref{sec:rez-nastavitve}. Pri modelu CatBoost stopnje učenja ne
+je bližje privzetim nastavitvam. Za to smo se odločili, ko so bili rezultati obeh
+že znani, zato rezultate vseh treh nastavitev, privzetih in obeh
+spremenjenih, navajamo v razdelku~\ref{sec:rez-nastavitve}; ugotovitve na zbirki
+OpenML-CC18 od te izbire niso odvisne.
+% Zagoni boost_lr005: posli 22446817-22446820, rezultati 9ef245e (2026-12-12), izbira
+% različice z 200 drevesi 2026-12-21 (CLAUDE.md repozitorija s kodo).
+ Pri modelu CatBoost stopnje učenja ne
 spreminjamo, ker jo knjižnica privzeto določi sama glede na podatke, po
 dokumentaciji blizu optimalne~\cite{catboostdocstuning}, in zgradi 1000 dreves.
 
@@ -1111,7 +1123,7 @@ podatke~\cite{jager2026tabpfn35}. Model ima tudi omejitve.
 \begin{itemize}
 \item Velikost: prva različica je sprejela do 1000 primerov, 100 atributov in 10
 razredov~\cite{hollmann2023tabpfn}, druga do \num{10000} primerov in 500
-atributov~\cite{hollmann2025tabpfn}. Za TabPFN-3.5 poročilo navaja do milijon primerov in hkrati
+atributov~\cite{hollmann2025tabpfn}. Za TabPFN-3.5 poročilo priporoča rabo do milijon primerov in hkrati
 do 6000 atributov~\cite{jager2026tabpfn35}.
 \item Število razredov: način izračuna napovedi števila razredov ne omejuje,
 zgornja meja 160 pa je določena že ob predhodnem
@@ -1516,6 +1528,13 @@ modeloma je manjša: povprečno \num{0.0025}, mediana le \num{0.0001}, $d_z =
 \num{0.40}$. TabPFN-3.5 je boljši na 45 množicah, slabši na 23, na štirih pa sta
 izenačena. Razlika je torej značilna, ker je TabPFN-3.5 boljši na večini množic,
 ne zato, ker bi bil na njih izrazito boljši.
+
+Testi predpostavljajo neodvisne podatkovne množice, šest množic \textit{mfeat} pa po
+opisu na platformi OpenML vsebuje iste rokopisne števke, opisane z različnimi atributi. Če jih
+združimo v eno, se noben sklep o značilnosti parnih razlik v ROC-AUC ne spremeni.
+% Opisi OpenML 12, 14, 16, 18, 20, 22 (»One of a set of 6 datasets ... Corresponding patterns
+% in different datasets correspond to the same original character«, prebrano 2026-12-29);
+% izpis generiraj_rezultate.py, razdelek CC18, vrstica »mfeat kot ena množica«.
 % Izenačitve: ROC-AUC obeh je 1,0 na MiceProtein, analcatdata_authorship,
 % banknote-authentication in texture (summary/pivot.csv).
 
@@ -1567,6 +1586,11 @@ modelu XGBoost spremenjena nastavitev povprečni ROC-AUC zviša za \num{0.0018},
 vendar je boljša le na 34 od 72 množic, zato razlika ni značilna
 ($p_\mathrm{Holm} = \num{0.45}$). Na nenasičenih množicah pomaga (boljša na 28 od
 37, povprečna razlika \num{0.0048}), na nasičenih pa je boljša le na šestih od 35.
+Logaritemsko izgubo zniža z \num{0.3807} na \num{0.3482}, točnost pa je nekoliko
+nižja kot s privzetimi vrednostmi (\num{0.8621} proti \num{0.8646}, boljša na 28 in
+slabša na 43 množicah, $p_\mathrm{Holm} = \num{0.062}$).
+% cc18_boost_lr005/summary/boost_vs_default.csv, xgboost_lr005_n200, vsi: accuracy p_holm
+% 0,0619; log_loss p_holm 0,017.
 Pri modelu LightGBM so razlike še manjše (povprečno \num{0.0005}). Vrstni red šestih
 algoritmov po povprečnem rangu ROC-AUC je na vseh 72 množicah pri vseh treh
 nastavitvah enak, oba temeljna modela pa sta po vseh treh merah značilno boljša
@@ -1858,7 +1882,7 @@ precej manj od preostalega zaostanka za temeljnima modeloma.
 % pred zagonom, koda 5e822e9; PROVENANCE.md; summary/leakage_saturated_* = 29 nasičenih,
 % summary/leakage_all_* = vseh 64). Izpis generiraj_rezultate.py, razdelek 14.
 
-Podatkovne množice zbirke OpenML-CC18 so javne od leta 2018, zato bi jih temeljni
+Podatkovne množice zbirke OpenML-CC18 so javne najpozneje od leta 2018, zato bi jih temeljni
 modeli lahko poznali še iz razvoja. O tem, kako so bili naučeni, poročila
 navajajo naslednje. TabPFN-3 in obe različici TabICL so predhodno naučeni
 izključno na sintetičnih
@@ -1925,7 +1949,10 @@ na dveh kopijah, njegovi p-vrednosti popravimo s Holmovim popravkom za dve
 primerjavi. Glavni model testa je TabPFN-3.5, TabICL je drugotni.
 
 Tudi značilen $\Delta$ še ne pomeni pomnjenja, saj je model lahko na preslikavo
-občutljiv pri vseh podatkih, tudi pri takih, ki jih ni nikoli videl. Zato enaki
+občutljiv pri vseh podatkih, tudi pri takih, ki jih ni nikoli videl. V meritvah Biloša
+in sodelavcev je nevronska mreža, na novo naučena na vsaki množici, ob preslikavi s
+kubičnim korenom izgubila \num{4.8} odstotne točke točnosti, čeprav si vrednosti ni
+mogla zapomniti~\cite{bilos2026mechanistic}. Zato enaki
 kopiji pripravimo še za podatkovno množico Medic3 s 160 razredi, ki je noben od
 modelov ni mogel videti. Vnaprej smo določili pravilo: rezultat je \emph{skladen s
 pomnjenjem} le, če je $\Delta$ na množici Medic3 značilno manjši od mediane
@@ -1933,6 +1960,9 @@ $\Delta$ na zbirki, kar preverimo z enostranskim popravljenim t-testom na petih
 delitvah (podrazdelek~\ref{sec:statistika}). Primerjava videnih in novih podatkov
 je osrednji del zasnove Bordta in sodelavcev~\cite{bordt2024elephants}, pravilo
 samo pa je naše.
+% bilos2026mechanistic tabela 65 (str. 44), mono_cube: MLP -4,8* [-8,7, -1,7], XGBoost 0,0,
+% TabPFNv2 -1,1 [-2,4, +0,1], TabICLv2 -0,3 [-1,5, +1,1]; 24 klasifikacijskih množic, 5 semen.
+% Preverjeno v PDF 2026-12-29.
 
 Uporabimo pet delitev prve ponovitve glavnega protokola; seme delitev, modelov in
 šuma je 42. Vse tri različice posamezne množice so tekle v istem opravilu na istem
@@ -2019,8 +2049,8 @@ Razlika med temeljnima modeloma je majhna in odvisna od različice. S prejšnjo
 različico TabPFN-3 je bil vrstni red obrnjen (razdelek~\ref{sec:rez-zagona}),
 zato ga ne bi posploševali.
 
-Izid ni odvisen od tega, ali ansamble uporabimo s privzetimi ali s priporočenimi
-nastavitvami (razdelek~\ref{sec:rez-nastavitve}). Tudi uglaševanje zaostanek
+Izid ni odvisen od tega, ali modela XGBoost in LightGBM uporabimo s privzetimi
+nastavitvami ali z nižjo stopnjo učenja in več drevesi (razdelek~\ref{sec:rez-nastavitve}). Tudi uglaševanje zaostanek
 le zmanjša: uglašeni XGBoost zapre \SI{32}{\percent} razlike do modela TabPFN-3.5
 in dohiti CatBoost, za kar potrebuje več stokrat več računanja
 (razdelek~\ref{sec:rez-uglasevanje}). Dobiček glede na privzeti XGBoost,
@@ -2046,13 +2076,13 @@ tako majhnih razlikah različni, ni nenavadno: ROC-AUC v različici OvR vsem
 razredom pripiše enako težo in meri le razvrščanje, logaritemska izguba pa
 povpreči kakovost verjetnosti čez primere, zato nanjo bolj vplivajo pogosti
 razredi. Z vsemi 220 razredi TabPFN-3.5 ne deluje in najboljši je CatBoost. Tu se
-je tudi pokazalo, kako pomembne so lahko nastavitve ansamblov: s priporočeno
-stopnjo učenja je XGBoost po točnosti dosegel CatBoost, s privzeto pa za njim
-zaostajal za več kot dve odstotni točki (razdelek~\ref{sec:rez-nastavitve}).
+je tudi pokazalo, kako pomembne so lahko nastavitve ansamblov: z nižjo
+stopnjo učenja in več drevesi je XGBoost po točnosti dosegel CatBoost, s privzetimi
+nastavitvami pa za njim zaostajal za več kot dve odstotni točki (razdelek~\ref{sec:rez-nastavitve}).
 
 TabICL je bil na različici s 160 razredi za \num{0.0071} slabši od modela
 TabPFN-3.5. Možni sta dve razlagi, ki ju s poskusom nismo preverili. Paket tabicl
-manjkajoče vrednosti nadomesti s povprečjem stolpca, zato model ne ve, katere so
+manjkajoče vrednosti nadomesti s povprečjem stolpca in modelu ne sporoči, katere so
 manjkale, čeprav je to na tej množici močno povezano z razredom
 (razdelek~\ref{sec:medic3}). Poleg tega naloge z več kot 10 razredi rešuje
 posredno, z delitvijo na podnaloge (podrazdelek~\ref{sec:tabicl}).
@@ -2086,10 +2116,17 @@ vključujejo.
 \paragraph{Uhajanje podatkov.}
 Najpomembnejša omejitev je sum, da so temeljni modeli podatkovne množice zbirke
 OpenML-CC18 poznali iz razvoja. Naš test je na nenasičenih množicah skladen s
-pomnjenjem, vendar sam zase ni prepričljiv dokaz. Učinek je majhen: tudi če ga v
-celoti pripišemo pomnjenju, TabPFN-3.5 obdrži \SI{84}{\percent} (monotona preslikava)
-oziroma \SI{74}{\percent} (šum) prednosti pred CatBoostom. Pravilo se opira na eno samo referenčno množico, ki se
-od množic zbirke močno razlikuje. Zanesljivejšo referenco bi dale sintetične
+pomnjenjem, vendar sam zase ni prepričljiv dokaz. Učinek je majhen: TabPFN-3.5 na
+kopijah obdrži \SI{84}{\percent} (monotona preslikava) oziroma \SI{74}{\percent}
+(šum) prednosti pred CatBoostom. Izgubljeni delež ni niti spodnja niti zgornja meja
+učinka pomnjenja. Prevelik je lahko, ker je kontrola drevesni ansambel, ki je za
+preslikavo skoraj neobčutljiv, modeli drugih vrst pa lahko izgubijo uspešnost tudi
+brez pomnjenja. Premajhen je lahko, ker model množico morda prepozna tudi na kopiji:
+monotona preslikava ne spremeni ranga vrednosti, ki ga TabPFN-3.5 prejme kot
+ločen signal. Pravilo se opira na eno samo referenčno množico, ki se
+od množic zbirke močno razlikuje. TabPFN-3.5 ima na njej pred CatBoostom le približno
+\num{0.0015} prednosti, zato majhna izguba še ne izključuje splošne občutljivosti na
+preslikavo. Zanesljivejšo referenco bi dale sintetične
 podatkovne množice, ki bi jih bilo mogoče ustvariti poljubno mnogo in ki jih modeli zagotovo
 niso videli, vendar bi morale biti realnim dovolj podobne. Test tudi ne zazna
 posrednega vpliva: model, ki so ga razvijalci izbirali na javnih zbirkah, se lahko
@@ -2100,7 +2137,7 @@ podatkih; edina taka ocena v nalogi je podatkovna množica Medic3.
 % 16 % oziroma 26 % izgubljene prednosti (leakage_report.txt).
 
 \paragraph{Nastavitve in izbor algoritmov.}
-Glavna primerjava velja za privzete oziroma priporočene nastavitve in najmanjšo
+Glavna primerjava velja za izbrane nastavitve brez uglaševanja in najmanjšo
 potrebno predobdelavo; s pripravo podatkov, prilagojeno posamezni množici, bi se
 razvrstitev lahko spremenila~\cite{tschalzev2024data}. Literatura podpira nižjo
 stopnjo učenja modelov XGBoost in LightGBM, natančnih vrednosti pa ne, zato
@@ -2130,7 +2167,7 @@ boljša od vseh štirih drevesnih ansamblov po ROC-AUC, točnosti in logaritemsk
 izgubi. Najboljši je TabPFN-3.5, med ansambli CatBoost. Prednost je izrazita na
 nenasičenih množicah in se ohrani tudi na množicah z več kot \num{10000} učnimi
 primeri.
-\item Na podatkovni množici Medic3 se prednost ne ohrani. S 160 razredi sta
+\item Na podatkovni množici Medic3 se izrazita prednost ne ohrani. S 160 razredi sta
 TabPFN-3.5 in CatBoost skoraj izenačena, prvi je nekoliko boljši po ROC-AUC, drugi
 po logaritemski izgubi. TabICL za CatBoostom zaostaja po vseh treh merah. Z vsemi
 220 razredi TabPFN-3.5 ne deluje, najboljši je CatBoost.

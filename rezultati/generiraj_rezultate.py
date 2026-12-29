@@ -344,6 +344,15 @@ print('tabicl-tabpfn |d| mediana', round(dd.abs().median(), 5), 'ekstremi', dd.s
 print('CatBoost skupaj h', round(float(ov.set_index('algorithm').loc['catboost', ['train_time_total_s', 'inference_time_total_s']].sum()) / 3600, 1))
 print('mediane', ov.set_index('algorithm')[['train_time_median_s', 'inference_time_median_s']].round(4).to_dict())
 print('CIFAR_10', pv.loc['CIFAR_10', ORDER].round(4).to_dict())
+# Šest množic mfeat opisuje iste števke (OpenML 12, 14, 16, 18, 20, 22): preverba, da izidi
+# parnih testov niso odvisni od tega, da jih štejemo kot šest neodvisnih množic.
+from src.stats import wilcoxon_holm
+for lab_, q_ in (('vse', pv), ('nenasičene', pv[~pv.saturated])):
+    g_ = q_[ORDER].groupby(['mfeat' if d.startswith('mfeat') else d for d in q_.index]).mean()
+    w0_, w1_ = wilcoxon_holm(q_[ORDER], 0.05), wilcoxon_holm(g_, 0.05)
+    print('mfeat kot ena množica,', lab_, f'{len(q_)} -> {len(g_)}, isti značilni pari:',
+          bool((w0_.significant == w1_.significant).all()), '| neznačilni:',
+          [(r.a, r.b, round(r.p_holm, 3)) for r in w1_[~w1_.significant].itertuples()])
 print('== TabPFN-3 / 3.5 (cc18_v3 proti cc18_v2) ==')
 pd2 = a[a.error.isna()].groupby(['dataset', 'algorithm']).roc_auc.mean().unstack()
 pv3 = pd.read_csv(V3 + '/summary/pivot.csv').set_index('dataset')
